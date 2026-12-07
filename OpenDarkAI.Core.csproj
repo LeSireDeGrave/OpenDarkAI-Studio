@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>OpenDarkAI.Core</AssemblyName>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Release/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Remove="clients/**/*;tests/**/*;Studio/**/*;NuGet.Config" />
+    <Compile Remove="Studio/**/*" />
+    <None Remove="Studio/**/*" />
+  </ItemGroup>
+</Project>

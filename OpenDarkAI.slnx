@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/Studio/">
+    <Project Path="Studio/OpenDarkAI.Studio.csproj" />
+  </Folder>
+  <Project Path="OpenDarkAI.Core.csproj" />
+</Solution>

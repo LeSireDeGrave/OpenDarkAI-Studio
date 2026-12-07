@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>OpenDarkAI.Studio</AssemblyName>
+    <ApplicationIcon>Assets/opendarkai-studio.ico</ApplicationIcon>
+    <UsedAvaloniaProducts></UsedAvaloniaProducts>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/*" />
+    <PackageReference Include="Avalonia.Desktop" Version="[12.1.1]" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="[12.1.1]" />
+    <ProjectReference Include="../OpenDarkAI.Core.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <Target Name="ExcludeNativeDebugSymbols" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+          Condition="'%(Filename)%(Extension)' == 'libHarfBuzzSharp.pdb' Or '%(Filename)%(Extension)' == 'libSkiaSharp.pdb'" />
+    </ItemGroup>
+  </Target>
+</Project>

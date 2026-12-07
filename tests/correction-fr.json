@@ -1,0 +1,15 @@
+﻿[
+ {"id":"ancien-mot","text":"jeanbon"},
+ {"id":"ancien-fragment","text":"il avez","acceptable":["il a","il avait","il aura","il eut","il aurait"]},
+ {"id":"ancien-paragraphe","text":"Les enfant regardes les oiseau. La bibliotèque municipale prête des livres.","expected":"Les enfants regardent les oiseaux. La bibliothèque municipale prête des livres."},
+ {"id":"sandwich","text":"Il mange du jeanbon dans son sandwich.","expected":"Il mange du jambon dans son sandwich."},
+ {"id":"lettre","text":"Il commence sa lettre par une salutasion.","expected":"Il commence sa lettre par une salutation."},
+ {"id":"hier","text":"Hier, il avez faim.","expected":"Hier, il avait faim."},
+ {"id":"accord","text":"Les enfants joue dans le jardin.","expected":"Les enfants jouent dans le jardin."},
+ {"id":"date","text":"Léa arrivera à Caen le 12 décembre à 14 h 30.","expected":"Léa arrivera à Caen le 12 décembre à 14 h 30."},
+ {"id":"budget","text":"Ce budget de 2 500 euros n’a pas encore été validé.","expected":"Ce budget de 2 500 euros n’a pas encore été validé."},
+ {"id":"nom-propre","text":"Mon personnage s’appelle Jeanbon.","expected":"Mon personnage s’appelle Jeanbon."},
+ {"id":"final-multiligne","text":"Noé n’a pas confirmer le rendez-vous.\nSi la salle est libre, elle proposera le 3 mars.","expected":"Noé n’a pas confirmé le rendez-vous.\nSi la salle est libre, elle proposera le 3 mars."},
+ {"id":"final-condition","text":"Si les pièces arrive, nous pourrions réparer la porte, mais rien n’est garanti.","expected":"Si les pièces arrivent, nous pourrions réparer la porte, mais rien n’est garanti."},
+ {"id":"final-nombre","text":"Les 17 dossier sont peut-être dans l’armoire de M. Lenoir.","expected":"Les 17 dossiers sont peut-être dans l’armoire de M. Lenoir."}
+]

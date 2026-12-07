@@ -1,0 +1,378 @@
+Assistant	Assistant	Assistent	Asistente	Assistente
+Documents	Documents	Dokumente	Documentos	Documenti
+Paramètres	Settings	Einstellungen	Ajustes	Impostazioni
+À propos	About	Über Studio	Acerca de	Informazioni
+Votre assistant local	Your local assistant	Ihr lokaler Assistent	Tu asistente local	Il tuo assistente locale
+Offert par {0}	Offered by {0}	Bereitgestellt von {0}	Ofrecido por {0}	Offerto da {0}
+Créé avec l’aide de l’IA · ChatGPT	Created with AI assistance · ChatGPT	Mit KI-Unterstützung erstellt · ChatGPT	Creado con ayuda de la IA · ChatGPT	Creato con l’aiuto dell’IA · ChatGPT
+Conçu et développé avec l’aide de l’intelligence artificielle — ChatGPT	Designed and developed with AI assistance — ChatGPT	Mit KI-Unterstützung konzipiert und entwickelt — ChatGPT	Diseñado y desarrollado con ayuda de la IA — ChatGPT	Progettato e sviluppato con l’aiuto dell’IA — ChatGPT
+Version	Version	Version	Versión	Versione
+Crédits	Credits	Mitwirkende	Créditos	Crediti
+Licences	Licenses	Lizenzen	Licencias	Licenze
+Diagnostic	Diagnostics	Diagnose	Diagnóstico	Diagnostica
+Licence du projet Studio : non déclarée.	Studio project license: unspecified.	Lizenz des Studio-Projekts: nicht angegeben.	Licencia del proyecto Studio: sin declarar.	Licenza del progetto Studio: non dichiarata.
+Non disponible	Unavailable	Nicht verfügbar	No disponible	Non disponibile
+Version du produit : {0}	Product version: {0}	Produktversion: {0}	Versión del producto: {0}	Versione del prodotto: {0}
+Commit : {0}	Commit: {0}	Commit: {0}	Commit: {0}	Commit: {0}
+Compilation (UTC) : {0}	Build (UTC): {0}	Build (UTC): {0}	Compilación (UTC): {0}	Compilazione (UTC): {0}
+Runtime : {0}	Runtime: {0}	Laufzeit: {0}	Entorno: {0}	Runtime: {0}
+Copier les informations de version	Copy version details	Versionsdaten kopieren	Copiar datos de versión	Copia i dati di versione
+Bleu nuit	Midnight blue	Nachtblau	Azul noche	Blu notte
+Langue de l’interface	Interface language	Oberflächensprache	Idioma de la interfaz	Lingua dell’interfaccia
+Conserver un brouillon local pour récupération	Keep a local recovery draft	Lokalen Entwurf zur Wiederherstellung speichern	Guardar un borrador local para recuperarlo	Conserva una bozza locale per il recupero
+Cette option conserve la saisie en clair sur cet ordinateur, séparément des diagnostics.	This stores your text on this computer in plain text, separately from diagnostics.	Der Text wird unverschlüsselt und getrennt von Diagnosedaten auf diesem Computer gespeichert.	Guarda el texto sin cifrar en este equipo, por separado del diagnóstico.	Salva il testo in chiaro su questo computer, separato dalla diagnostica.
+Préférences enregistrées. La langue d’interface sera appliquée au prochain lancement.	Preferences saved. The interface language changes at the next launch.	Einstellungen gespeichert. Die Oberflächensprache ändert sich beim nächsten Start.	Preferencias guardadas. El idioma de la interfaz cambiará en el próximo inicio.	Preferenze salvate. La lingua dell’interfaccia cambierà al prossimo avvio.
+Impossible d’enregistrer les préférences.	Could not save preferences.	Einstellungen konnten nicht gespeichert werden.	No se pudieron guardar las preferencias.	Impossibile salvare le preferenze.
+Effacer le brouillon	Clear draft	Entwurf leeren	Borrar borrador	Cancella bozza
+Appliquer	Apply	Anwenden	Aplicar	Applica
+Copier	Copy	Kopieren	Copiar	Copia
+Fermer	Close	Schließen	Cerrar	Chiudi
+Enregistrer	Save	Speichern	Guardar	Salva
+Copié dans le presse-papiers.	Copied to clipboard.	In die Zwischenablage kopiert.	Copiado al portapapeles.	Copiato negli appunti.
+Presse-papiers indisponible.	Clipboard unavailable.	Zwischenablage nicht verfügbar.	Portapapeles no disponible.	Appunti non disponibili.
+Enregistrer le diagnostic	Save diagnostics	Diagnose speichern	Guardar diagnóstico	Salva diagnostica
+Diagnostic enregistré.	Diagnostics saved.	Diagnose gespeichert.	Diagnóstico guardado.	Diagnostica salvata.
+Impossible d’enregistrer le diagnostic.	Could not save diagnostics.	Diagnose konnte nicht gespeichert werden.	No se pudo guardar el diagnóstico.	Impossibile salvare la diagnostica.
+Aucun rapport de plantage disponible.	No crash report available.	Kein Absturzbericht verfügbar.	No hay informes de fallos.	Nessun rapporto di arresto disponibile.
+Brouillon local inaccessible.	Local draft unavailable.	Lokaler Entwurf nicht verfügbar.	Borrador local no disponible.	Bozza locale non disponibile.
+Brouillon non enregistré : stockage indisponible ou limite de 128 Kio dépassée.	Draft not saved: storage unavailable or over 128 KiB.	Entwurf nicht gespeichert: Speicher nicht verfügbar oder über 128 KiB.	Borrador sin guardar: almacenamiento no disponible o más de 128 KiB.	Bozza non salvata: spazio non disponibile o oltre 128 KiB.
+Session interrompue	Interrupted session	Unterbrochene Sitzung	Sesión interrumpida	Sessione interrotta
+Une requête interrompue a pu être exécutée. Aucun envoi automatique.	An interrupted request may have run. Requests are never resent automatically.	Eine unterbrochene Anfrage wurde möglicherweise ausgeführt. Es erfolgt kein automatischer Neuversand.	Una solicitud interrumpida pudo haberse ejecutado. No se reenviará automáticamente.	Una richiesta interrotta potrebbe essere stata eseguita. Nessun reinvio automatico.
+Restaurer	Restore	Wiederherstellen	Restaurar	Ripristina
+Supprimer	Delete	Löschen	Eliminar	Elimina
+Votre texte	Your text	Ihr Text	Tu texto	Il tuo testo
+Posez une question ou collez le texte à corriger…	Ask a question or paste text to correct…	Frage stellen oder zu korrigierenden Text einfügen…	Haz una pregunta o pega el texto que deseas corregir…	Fai una domanda o incolla il testo da correggere…
+Réponse ou proposition	Response or suggestion	Antwort oder Vorschlag	Respuesta o propuesta	Risposta o proposta
+La réponse s’affichera ici.	The response will appear here.	Die Antwort wird hier angezeigt.	La respuesta aparecerá aquí.	La risposta apparirà qui.
+Texte original	Original text	Originaltext	Texto original	Testo originale
+Contexte	Context	Kontext	Contexto	Contesto
+Créativité	Creativity	Kreativität	Creatividad	Creatività
+Jeton Core partagé	Shared Core token	Token des gemeinsamen Core	Token de Core compartido	Token Core condiviso
+Jeton de cette instance	Token for this instance	Token dieser Instanz	Token de esta instancia	Token di questa istanza
+Studio prêt	Studio ready	Studio bereit	Studio listo	Studio pronto
+Core · vérification…	Core · checking…	Core · Prüfung…	Core · comprobando…	Core · verifica…
+Ollama · vérification…	Ollama · checking…	Ollama · Prüfung…	Ollama · comprobando…	Ollama · verifica…
+Prêt	Ready	Bereit	Listo	Pronto
+Envoyer	Send	Senden	Enviar	Invia
+Arrêter	Stop	Stoppen	Detener	Interrompi
+Nouvelle conversation	New conversation	Neues Gespräch	Nueva conversación	Nuova conversazione
+Conversation {0}	Conversation {0}	Gespräch {0}	Conversación {0}	Conversazione {0}
+{0} · session locale.	{0} · local session.	{0} · lokale Sitzung.	{0} · sesión local.	{0} · sessione locale.
+Corriger	Correct	Korrigieren	Corregir	Correggi
+Reformuler	Rewrite	Umformulieren	Reformular	Riformula
+Traduire	Translate	Übersetzen	Traducir	Traduci
+Réponse copiée.	Response copied.	Antwort kopiert.	Respuesta copiada.	Risposta copiata.
+Votre demande	Your request	Ihre Anfrage	Tu solicitud	La tua richiesta
+Modèle conversationnel	Chat model	Dialogmodell	Modelo conversacional	Modello conversazionale
+Réponse	Response	Antwort	Respuesta	Risposta
+Actualiser la connexion	Refresh connection	Verbindung aktualisieren	Actualizar la conexión	Aggiorna connessione
+Utiliser ce jeton	Use this token	Dieses Token verwenden	Usar este token	Usa questo token
+Langue cible de traduction	Translation target language	Zielsprache der Übersetzung	Idioma de destino de traducción	Lingua di destinazione
+Préférences techniques enregistrées.	Technical preferences saved.	Technische Einstellungen gespeichert.	Preferencias técnicas guardadas.	Preferenze tecniche salvate.
+Studio utilise déjà sa propre instance Core.	Studio already uses its own Core instance.	Studio verwendet bereits eine eigene Core-Instanz.	Studio ya usa su propia instancia de Core.	Studio usa già la propria istanza Core.
+Format de jeton Core invalide.	Invalid Core token format.	Ungültiges Core-Tokenformat.	Formato de token de Core no válido.	Formato del token Core non valido.
+Attendez la fin du contrôle en cours.	Wait for the current check to finish.	Warten Sie, bis die laufende Prüfung abgeschlossen ist.	Espera a que termine la comprobación.	Attendi la fine della verifica in corso.
+Contexte (1 024–32 768 tokens)	Context (1,024–32,768 tokens)	Kontext (1.024–32.768 Token)	Contexto (1024–32 768 tokens)	Contesto (1.024–32.768 token)
+Créativité (0–1,5)	Creativity (0–1.5)	Kreativität (0–1,5)	Creatividad (0–1,5)	Creatività (0–1,5)
+Réponses	Responses	Antworten	Respuestas	Risposte
+Langue de réponse	Response language	Antwortsprache	Idioma de respuesta	Lingua della risposta
+Réglages avancés	Advanced settings	Erweiterte Einstellungen	Ajustes avanzados	Impostazioni avanzate
+Services locaux	Local services	Lokale Dienste	Servicios locales	Servizi locali
+Studio privilégie une instance compatible déjà disponible. Un jeton fourni ici reste en mémoire pour cette session.	Studio prefers an available compatible instance. A token entered here stays in memory for this session.	Studio bevorzugt eine verfügbare kompatible Instanz. Ein hier eingegebenes Token bleibt für diese Sitzung im Arbeitsspeicher.	Studio prioriza una instancia compatible disponible. El token indicado se conserva en memoria durante esta sesión.	Studio preferisce un’istanza compatibile disponibile. Il token immesso resta in memoria per questa sessione.
+Jeton d’une instance partagée	Shared instance token	Token einer gemeinsamen Instanz	Token de una instancia compartida	Token di un’istanza condivisa
+Confidentialité réseau · réserve maintenue avant intégration SURGO–VIVAM.	Network privacy · verification pending before SURGO–VIVAM integration.	Netzwerkdatenschutz · Prüfung vor Integration in SURGO–VIVAM ausstehend.	Privacidad de red · verificación pendiente antes de integrar SURGO–VIVAM.	Privacy di rete · verifica in sospeso prima dell’integrazione SURGO–VIVAM.
+Taille du texte et décorations	Text size and decorations	Textgröße und Dekoration	Tamaño del texto y decoración	Dimensione del testo e decorazioni
+Préférences de lecture propres à Studio	Studio reading preferences	Leseeinstellungen für Studio	Preferencias de lectura de Studio	Preferenze di lettura di Studio
+Apparence	Appearance	Darstellung	Aspecto	Aspetto
+Apparence de Studio	Studio appearance	Darstellung von Studio	Aspecto de Studio	Aspetto di Studio
+Taille de lecture et de saisie (16 à 22 DIP)	Reading and input size (16 to 22 DIP)	Lese- und Eingabegröße (16 bis 22 DIP)	Tamaño de lectura y escritura (16 a 22 DIP)	Dimensione di lettura e scrittura (da 16 a 22 DIP)
+Core · authentification requise	Core · authentication required	Core · Anmeldung erforderlich	Core · se requiere autenticación	Core · autenticazione richiesta
+Core · indisponible	Core · unavailable	Core · nicht verfügbar	Core · no disponible	Core · non disponibile
+Ollama · état inconnu	Ollama · unknown status	Ollama · Status unbekannt	Ollama · estado desconocido	Ollama · stato sconosciuto
+Ollama · file occupée	Ollama · queue busy	Ollama · Warteschlange ausgelastet	Ollama · cola ocupada	Ollama · coda occupata
+Ollama · indisponible	Ollama · unavailable	Ollama · nicht verfügbar	Ollama · no disponible	Ollama · non disponibile
+Core · instance Studio	Core · Studio instance	Core · Studio-Instanz	Core · instancia de Studio	Core · istanza Studio
+Core · instance partagée	Core · shared instance	Core · gemeinsame Instanz	Core · instancia compartida	Core · istanza condivisa
+Le contrôle local a expiré.	The local check timed out.	Die Zeit für die lokale Prüfung ist abgelaufen.	La comprobación local agotó el tiempo de espera.	La verifica locale è scaduta.
+Le service local n’a pas pu être vérifié.	Could not check the local service.	Der lokale Dienst konnte nicht geprüft werden.	No se pudo comprobar el servicio local.	Impossibile verificare il servizio locale.
+Core a redémarré. Les index ont disparu. Réindexez les documents conservés dans cette fenêtre.	Core restarted and cleared the indexes. Reindex the documents kept in this window.	Core wurde neu gestartet und die Indizes wurden geleert. Indizieren Sie die Dokumente in diesem Fenster erneut.	Core se reinició y vació los índices. Vuelve a indexar los documentos que conserva esta ventana.	Core si è riavviato e ha svuotato gli indici. Reindicizza i documenti conservati in questa finestra.
+Contexte ou créativité hors des limites indiquées.	Context or creativity is outside the stated limits.	Kontext oder Kreativität außerhalb der angegebenen Grenzen.	Contexto o creatividad fuera de los límites indicados.	Contesto o creatività fuori dai limiti indicati.
+Sortie incomplète. Le modèle a atteint sa limite ou interrompu la génération.	Incomplete output. The model reached its limit or stopped generating.	Unvollständige Ausgabe. Das Modell hat sein Limit erreicht oder die Generierung beendet.	Salida incompleta. El modelo alcanzó su límite o interrumpió la generación.	Risposta incompleta. Il modello ha raggiunto il limite o ha interrotto la generazione.
+Proposition à relire. Des pronoms, chiffres ou retours à la ligne ont changé.	Review the suggestion. Pronouns, numbers or line breaks have changed.	Vorschlag prüfen. Pronomen, Zahlen oder Zeilenumbrüche wurden geändert.	Revisa la propuesta. Han cambiado pronombres, cifras o saltos de línea.	Rileggi la proposta. Sono cambiati pronomi, numeri o interruzioni di riga.
+Proposition à relire. Le texte original est conservé.	Review the suggestion. The original text is retained.	Vorschlag prüfen. Der Originaltext bleibt erhalten.	Revisa la propuesta. Se conserva el texto original.	Rileggi la proposta. Il testo originale viene conservato.
+Réponse terminée.	Response finished.	Antwort abgeschlossen.	Respuesta completada.	Risposta completata.
+Demande en cours…	Request in progress…	Anfrage läuft…	Solicitud en curso…	Richiesta in corso…
+Traitement arrêté. Votre saisie est conservée.	Processing stopped. Your input is retained.	Verarbeitung gestoppt. Ihre Eingabe bleibt erhalten.	Proceso detenido. Se conserva tu texto.	Elaborazione interrotta. Il testo viene conservato.
+La demande est interrompue. Vérifiez la connexion puis réessayez manuellement.	The request was interrupted. Check the connection, then retry manually.	Die Anfrage wurde unterbrochen. Prüfen Sie die Verbindung und versuchen Sie es manuell erneut.	La solicitud se interrumpió. Comprueba la conexión y vuelve a intentarlo manualmente.	Richiesta interrotta. Controlla la connessione e riprova manualmente.
+Conversations de session	Session conversations	Sitzungsgespräche	Conversaciones de la sesión	Conversazioni della sessione
+Langue des réponses	Response language	Antwortsprache	Idioma de las respuestas	Lingua delle risposte
+Réglage Thinking	Thinking setting	Thinking-Einstellung	Ajuste de Thinking	Impostazione Thinking
+Désactivé	Off	Aus	Desactivado	Disattivato
+Visible	Visible	Sichtbar	Visible	Visibile
+Masqué	Hidden	Ausgeblendet	Oculto	Nascosto
+Taille de lecture en DIP	Reading size in DIP	Lesegröße in DIP	Tamaño de lectura en DIP	Dimensione di lettura in DIP
+Afficher les décorations IA	Show AI decorations	KI-Dekoration anzeigen	Mostrar decoración de IA	Mostra decorazioni IA
+Préférences d’apparence enregistrées.	Appearance settings saved.	Darstellungseinstellungen gespeichert.	Preferencias de aspecto guardadas.	Preferenze di aspetto salvate.
+Impossible d’enregistrer les préférences d’apparence.	Could not save appearance settings.	Darstellungseinstellungen konnten nicht gespeichert werden.	No se pudieron guardar las preferencias de aspecto.	Impossibile salvare le preferenze di aspetto.
+Aucun modèle conversationnel vérifié.	No verified chat model.	Kein geprüftes Dialogmodell.	Ningún modelo conversacional verificado.	Nessun modello conversazionale verificato.
+Ce modèle ne propose pas de Thinking.	This model does not offer Thinking.	Dieses Modell bietet kein Thinking.	Este modelo no ofrece Thinking.	Questo modello non offre Thinking.
+Thinking demandé. La réflexion reste hors de la réponse.	Thinking requested. Reasoning stays out of the response.	Thinking angefordert. Überlegungen erscheinen nicht in der Antwort.	Thinking solicitado. El razonamiento queda fuera de la respuesta.	Thinking richiesto. Il ragionamento resta fuori dalla risposta.
+Thinking visible dans une zone séparée.	Thinking appears in a separate pane.	Thinking erscheint in einem eigenen Bereich.	Thinking se muestra en un panel separado.	Thinking visibile in un riquadro separato.
+Ce modèle ne permet pas une désactivation complète.	This model cannot be turned off completely.	Bei diesem Modell lässt sich Thinking nicht vollständig abschalten.	Este modelo no permite desactivar Thinking por completo.	Questo modello non consente di disattivare del tutto Thinking.
+Thinking désactivé sur demande.	Thinking turned off as requested.	Thinking wie gewünscht abgeschaltet.	Thinking desactivado según lo solicitado.	Thinking disattivato su richiesta.
+Désactivation demandée. Le modèle ne déclare pas son niveau minimal.	Off requested. The model does not declare its minimum level.	Abschaltung angefordert. Das Modell gibt keine Mindeststufe an.	Se solicitó desactivar Thinking. El modelo no declara un nivel mínimo.	Disattivazione richiesta. Il modello non dichiara il livello minimo.
+Titre du document	Document title	Dokumenttitel	Título del documento	Titolo del documento
+Texte du document	Document text	Dokumenttext	Texto del documento	Testo del documento
+Collez un texte ou ouvrez un fichier UTF-8…	Paste text or open a UTF-8 file…	Text einfügen oder UTF-8-Datei öffnen…	Pega un texto o abre un archivo UTF-8…	Incolla un testo o apri un file UTF-8…
+Sujet ancré	Anchored subject	Verankertes Thema	Tema anclado	Soggetto ancorato
+Sujet (ex. halle)	Subject (e.g. hall)	Thema (z. B. Markthalle)	Tema (p. ej., mercado)	Soggetto (es. mercato)
+Champ ancré	Anchored field	Verankertes Feld	Campo anclado	Campo ancorato
+Champ (ex. horaire)	Field (e.g. opening hours)	Feld (z. B. Öffnungszeiten)	Campo (p. ej., horario)	Campo (es. orario)
+Valeur exacte	Exact value	Exakter Wert	Valor exacto	Valore esatto
+Valeur exacte dans le texte	Exact value in the text	Exakter Wert im Text	Valor exacto en el texto	Valore esatto nel testo
+Question aux documents	Ask the documents	Frage an die Dokumente	Pregunta a los documentos	Domanda ai documenti
+Question ou mots à rechercher…	Question or search terms…	Frage oder Suchbegriffe…	Pregunta o términos de búsqueda…	Domanda o termini da cercare…
+Sujet recherché	Search subject	Gesuchtes Thema	Tema buscado	Soggetto cercato
+Sujet	Subject	Thema	Tema	Soggetto
+Champ recherché	Search field	Gesuchtes Feld	Campo buscado	Campo cercato
+Champ	Field	Feld	Campo	Campo
+Passage dans le texte source	Passage in the source text	Passage im Quelltext	Pasaje en el texto fuente	Passaggio nel testo sorgente
+Index temporaire. Les textes collés restent dans cette fenêtre.	Temporary index. Pasted text stays in this window.	Temporärer Index. Eingefügte Texte bleiben in diesem Fenster.	Índice temporal. Los textos pegados permanecen en esta ventana.	Indice temporaneo. I testi incollati restano in questa finestra.
+Sélectionnez un résultat pour ouvrir le passage.	Select a result to open the passage.	Wählen Sie ein Ergebnis, um die Passage zu öffnen.	Selecciona un resultado para abrir el pasaje.	Seleziona un risultato per aprire il passaggio.
+Ajouter à l’index	Add to index	Zum Index hinzufügen	Añadir al índice	Aggiungi all’indice
+Ouvrir un texte	Open a text file	Text öffnen	Abrir un texto	Apri un testo
+Réindexer	Reindex	Neu indizieren	Reindexar	Reindicizza
+Retirer de l’index	Remove from index	Aus Index entfernen	Quitar del índice	Rimuovi dall’indice
+Documents de session	Session documents	Sitzungsdokumente	Documentos de la sesión	Documenti della sessione
+Ancrer une valeur (facultatif)	Anchor a value (optional)	Wert verankern (optional)	Anclar un valor (opcional)	Ancora un valore (facoltativo)
+Document retiré de l’index de session. Le fichier source est intact.	Document removed from this session’s index. The source file is intact.	Dokument aus dem Sitzungsindex entfernt. Die Quelldatei bleibt erhalten.	Documento retirado del índice de sesión. El archivo fuente sigue intacto.	Documento rimosso dall’indice della sessione. Il file sorgente è intatto.
+Rechercher	Search	Suchen	Buscar	Cerca
+Extraits exacts	Exact extracts	Exakte Auszüge	Extractos exactos	Estratti esatti
+Réponse à partir des documents	Answer from documents	Antwort aus Dokumenten	Respuesta a partir de los documentos	Risposta dai documenti
+Sélectionnez d’abord un document.	Select a document first.	Wählen Sie zuerst ein Dokument aus.	Selecciona primero un documento.	Seleziona prima un documento.
+{0} extrait(s) exact(s).	{0} exact extract(s).	{0} exakte Auszüge.	{0} extractos exactos.	{0} estratti esatti.
+Recherche et passages	Search and passages	Suche und Passagen	Búsqueda y pasajes	Ricerca e passaggi
+Chercher un champ ancré	Find an anchored field	Verankertes Feld suchen	Buscar un campo anclado	Cerca un campo ancorato
+Ouvrir un texte UTF-8	Open a UTF-8 text file	UTF-8-Text öffnen	Abrir un texto UTF-8	Apri un testo UTF-8
+Textes	Text files	Textdateien	Archivos de texto	File di testo
+Le texte dépasse 30 000 caractères.	The text exceeds 30,000 characters.	Der Text überschreitet 30.000 Zeichen.	El texto supera los 30 000 caracteres.	Il testo supera 30.000 caratteri.
+Texte chargé dans la zone de préparation. Ajoutez-le à l’index pour le rechercher.	Text loaded. Add it to the index to search it.	Text geladen. Fügen Sie ihn dem Index hinzu, um ihn zu durchsuchen.	Texto cargado. Añádelo al índice para buscar en él.	Testo caricato. Aggiungilo all’indice per cercarvi.
+Impossible de lire ce fichier texte.	Could not read this text file.	Diese Textdatei konnte nicht gelesen werden.	No se pudo leer este archivo de texto.	Impossibile leggere questo file di testo.
+Indiquez un titre et un texte non vide (30 000 caractères maximum).	Enter a title and non-empty text (up to 30,000 characters).	Geben Sie einen Titel und Text ein (höchstens 30.000 Zeichen).	Indica un título y un texto no vacío (máximo 30 000 caracteres).	Inserisci un titolo e un testo non vuoto (massimo 30.000 caratteri).
+L’ancre exige sujet, champ et une valeur textuelle présente une seule fois.	An anchor requires a subject, a field and a text value that occurs once.	Eine Verankerung benötigt Thema, Feld und einen genau einmal vorkommenden Textwert.	El ancla requiere tema, campo y un valor textual que aparezca una sola vez.	L’ancora richiede soggetto, campo e un valore testuale presente una sola volta.
+La session contient déjà 16 documents.	The session already contains 16 documents.	Die Sitzung enthält bereits 16 Dokumente.	La sesión ya contiene 16 documentos.	La sessione contiene già 16 documenti.
+Ce document est déjà indexé.	This document is already indexed.	Dieses Dokument ist bereits indiziert.	Este documento ya está indexado.	Questo documento è già indicizzato.
+Document indexé : {0}.	Document indexed: {0}.	Dokument indiziert: {0}.	Documento indexado: {0}.	Documento indicizzato: {0}.
+Saisissez une question ou des mots-clés.	Enter a question or keywords.	Geben Sie eine Frage oder Stichwörter ein.	Escribe una pregunta o palabras clave.	Inserisci una domanda o parole chiave.
+Indiquez ensemble le sujet et le champ, sous forme d’identifiants simples.	Enter both the subject and field as simple identifiers.	Geben Sie Thema und Feld zusammen als einfache Bezeichner an.	Indica el tema y el campo juntos como identificadores simples.	Indica insieme soggetto e campo come identificatori semplici.
+Sources contradictoires. Aucune valeur n’a été retenue.	Sources conflict. No value was selected.	Die Quellen widersprechen sich. Es wurde kein Wert ausgewählt.	Hay fuentes contradictorias. No se eligió ningún valor.	Le fonti sono in conflitto. Nessun valore è stato selezionato.
+Information absente de l’index de session.	Information missing from the session index.	Die Information fehlt im Sitzungsindex.	La información no figura en el índice de sesión.	L’informazione non è presente nell’indice della sessione.
+Valeur citée : {0} · à vérifier dans la source.	Cited value: {0} · check the source.	Zitierter Wert: {0} · in der Quelle prüfen.	Valor citado: {0} · verifica la fuente.	Valore citato: {0} · verifica la fonte.
+{0} passage(s). La réponse reste à vérifier.	{0} passage(s). The answer still needs checking.	{0} Passagen. Die Antwort muss noch geprüft werden.	{0} pasajes. Falta verificar la respuesta.	{0} passaggi. La risposta resta da verificare.
+Le passage ne correspond plus à la source conservée.	The passage no longer matches the stored source.	Die Passage stimmt nicht mehr mit der gespeicherten Quelle überein.	El pasaje ya no coincide con la fuente conservada.	Il passaggio non corrisponde più alla fonte conservata.
+{0} · {1} · position {2}, {3} caractères	{0} · {1} · position {2}, {3} characters	{0} · {1} · Position {2}, {3} Zeichen	{0} · {1} · posición {2}, {3} caracteres	{0} · {1} · posizione {2}, {3} caratteri
+{0} · version {1} · position {2}, longueur {3} (UTF-16).	{0} · version {1} · position {2}, length {3} (UTF-16).	{0} · Version {1} · Position {2}, Länge {3} (UTF-16).	{0} · versión {1} · posición {2}, longitud {3} (UTF-16).	{0} · versione {1} · posizione {2}, lunghezza {3} (UTF-16).
+ Réindexation requise.	 Reindexing required.	 Neuindizierung erforderlich.	 Debes reindexar.	 È necessaria una nuova indicizzazione.
+ Correspondance confirmée avec l’index. Véracité de la source à contrôler.	 Index match confirmed. Check the accuracy of the source.	 Übereinstimmung mit dem Index bestätigt. Prüfen Sie die Richtigkeit der Quelle.	 Coincidencia con el índice confirmada. Comprueba la fiabilidad de la fuente.	 Corrispondenza con l’indice confermata. Verifica l’attendibilità della fonte.
+ Correspondance non confirmée dans l’index.	 Index match unconfirmed.	 Übereinstimmung mit dem Index nicht bestätigt.	 Coincidencia con el índice sin confirmar.	 Corrispondenza con l’indice non confermata.
+ Vérification dans l’index indisponible.	 Index verification unavailable.	 Überprüfung im Index nicht verfügbar.	 Verificación en el índice no disponible.	 Verifica nell’indice non disponibile.
+à réindexer	reindex needed	neu zu indizieren	por reindexar	da reindicizzare
+indexé	indexed	indiziert	indexado	indicizzato
+index non confirmé	index unverified	Index ungeprüft	índice sin confirmar	indice non verificato
+Le modèle sélectionné n’est plus disponible. Actualisez les modèles.	The selected model is no longer available. Refresh the models.	Das Modell ist nicht mehr verfügbar. Aktualisieren Sie die Modellliste.	El modelo ya no está disponible. Actualiza la lista de modelos.	Il modello non è più disponibile. Aggiorna i modelli.
+Ce modèle ne permet pas le réglage de Thinking demandé.	This model does not support the requested Thinking setting.	Dieses Modell unterstützt die gewählte Thinking-Einstellung nicht.	Este modelo no admite el ajuste de Thinking solicitado.	Questo modello non supporta l’impostazione Thinking richiesta.
+Le délai a expiré. Votre saisie est conservée.	The request timed out. Your input is retained.	Zeitlimit erreicht. Ihre Eingabe bleibt erhalten.	Se agotó el tiempo de espera. Se conserva tu texto.	Tempo scaduto. Il testo viene conservato.
+Core est occupé (HTTP 429). Réessayez manuellement plus tard.	Core is busy (HTTP 429). Retry manually later.	Core ist ausgelastet (HTTP 429). Versuchen Sie es später manuell erneut.	Core está ocupado (HTTP 429). Vuelve a intentarlo manualmente más tarde.	Core è occupato (HTTP 429). Riprova manualmente più tardi.
+Traitement arrêté.	Processing stopped.	Verarbeitung gestoppt.	Proceso detenido.	Elaborazione interrotta.
+Core est accessible. Saisissez le jeton de cette instance dans Paramètres.	Core is reachable. Enter its token in Settings.	Core ist erreichbar. Geben Sie das Token dieser Instanz in den Einstellungen ein.	Core está accesible. Introduce el token de esa instancia en Ajustes.	Core è raggiungibile. Inserisci il token dell’istanza in Impostazioni.
+Cette instance Core ne fournit pas le contrat Studio requis.	This Core instance does not provide the required Studio API contract.	Diese Core-Instanz stellt den benötigten Studio-API-Vertrag nicht bereit.	Esta instancia no ofrece el contrato de API requerido por Studio.	Questa istanza non offre il contratto API richiesto da Studio.
+Ollama ne répond pas. Votre saisie est conservée.	Ollama is not responding. Your input is retained.	Ollama antwortet nicht. Ihre Eingabe bleibt erhalten.	Ollama no responde. Se conserva tu texto.	Ollama non risponde. Il testo viene conservato.
+Le texte ou les réglages dépassent les limites du contexte sélectionné.	The text or settings exceed the selected context limit.	Text oder Einstellungen überschreiten das gewählte Kontextlimit.	El texto o los ajustes superan los límites del contexto elegido.	Il testo o le impostazioni superano i limiti del contesto selezionato.
+Le document est déjà présent dans l’index.	The document is already in the index.	Das Dokument ist bereits im Index vorhanden.	El documento ya está en el índice.	Il documento è già nell’indice.
+La valeur indiquée dépasse les limites d’un passage indexé.	The value extends beyond an indexed passage.	Der Wert reicht über eine indizierte Passage hinaus.	El valor rebasa los límites de un pasaje indexado.	Il valore supera i limiti di un passaggio indicizzato.
+Core est indisponible. Aucune demande ne sera renvoyée automatiquement.	Core is unavailable. Requests are never resent automatically.	Core ist nicht verfügbar. Anfragen werden nicht automatisch erneut gesendet.	Core no está disponible. Ninguna solicitud se reenviará automáticamente.	Core non è disponibile. Nessuna richiesta sarà reinviata automaticamente.
+La demande a échoué{0}. Votre saisie est conservée.	The request failed{0}. Your input is retained.	Die Anfrage ist fehlgeschlagen{0}. Ihre Eingabe bleibt erhalten.	La solicitud falló{0}. Se conserva tu texto.	La richiesta non è riuscita{0}. Il testo viene conservato.
+Cause inconnue	Unknown cause	Unbekannte Ursache	Causa desconocida	Causa sconosciuta
+Exception fatale	Fatal exception	Schwerwiegender Fehler	Excepción fatal	Eccezione fatale
+Aide · Assistant	Help · Assistant	Hilfe · Assistent	Ayuda · Asistente	Aiuto · Assistente
+Aide · Documents	Help · Documents	Hilfe · Dokumente	Ayuda · Documentos	Aiuto · Documenti
+Aide · Synthèse	Help · Summary	Hilfe · Zusammenfassung	Ayuda · Síntesis	Aiuto · Sintesi
+Aide · Paramètres	Help · Settings	Hilfe · Einstellungen	Ayuda · Ajustes	Aiuto · Impostazioni
+Saisissez ou collez du texte, puis choisissez Envoyer, Corriger, Reformuler, Traduire ou Synthèse. Survolez une icône ou utilisez Tab pour l’identifier. Relisez les propositions avant usage.	Enter or paste text, then choose Send, Correct, Rewrite, Translate or Summary. Hover over an icon or use Tab to identify it. Check suggestions before using them.	Geben Sie Text ein oder fügen Sie ihn ein. Wählen Sie Senden, Korrigieren, Umformulieren, Übersetzen oder Zusammenfassung. Die Symbole erklären sich beim Überfahren oder mit Tab. Prüfen Sie Vorschläge vor der Verwendung.	Escribe o pega texto. Elige Enviar, Corregir, Reformular, Traducir o Síntesis. Pasa el puntero o usa Tab para identificar cada icono. Revisa las propuestas antes de usarlas.	Scrivi o incolla un testo. Scegli Invia, Correggi, Riformula, Traduci o Sintesi. Passa il puntatore o usa Tab per identificare le icone. Controlla le proposte prima di usarle.
+Collez ou ouvrez un texte et ajoutez-le à l’index de session. Sélectionnez un document pour le synthétiser, ou recherchez des passages et vérifiez-les dans la source. L’index est temporaire.	Paste or open a text file and add it to the session index. Select a document to summarise it, or search for passages and check them against the source. The index is temporary.	Fügen Sie Text ein oder öffnen Sie eine Textdatei und fügen Sie sie zum Sitzungsindex hinzu. Wählen Sie ein Dokument für eine Zusammenfassung oder suchen Sie nach Passagen und prüfen Sie die Quelle. Der Index ist temporär.	Pega o abre un texto y añádelo al índice de la sesión. Selecciona un documento para resumirlo o busca pasajes y contrástalos con la fuente. El índice es temporal.	Incolla o apri un testo e aggiungilo all’indice della sessione. Seleziona un documento per riassumerlo oppure cerca passaggi e confrontali con la fonte. L’indice è temporaneo.
+Choisissez Points essentiels pour obtenir des passages exacts, ou Synthèse rédigée pour un résumé du modèle avec citations. Ouvrez une référence pour la vérifier. Le traitement peut être partiel sur un texte long. Vérifiez le périmètre et le contenu du résumé.	Choose Key points for exact passages, or Written summary for a model-written version with links to quotations. Open a reference to check it. Long inputs may be processed in part. Check the scope and verify the writing.	Wählen Sie Kernpunkte für wörtliche Passagen oder Ausformulierte Zusammenfassung für einen Modelltext mit Quellenverweisen. Öffnen Sie einen Verweis zur Prüfung. Lange Texte werden gegebenenfalls nur teilweise verarbeitet. Prüfen Sie den Umfang und den Inhalt.	Elige Puntos clave para obtener pasajes exactos o Síntesis redactada para un resumen del modelo con citas. Abre una referencia para comprobarla. Los textos largos pueden tratarse solo en parte. Revisa el alcance y el contenido.	Scegli Punti essenziali per i passaggi esatti o Sintesi redatta per un testo del modello con citazioni. Apri un riferimento per verificarlo. I testi lunghi possono essere elaborati solo in parte. Controlla l’ambito e il contenuto.
+Réglez l’interface de Studio, la taille du texte et la récupération locale. La langue du modèle et le contexte se règlent dans les réponses. La langue de l’interface change au redémarrage de Studio.	Adjust Studio’s interface, reading size and local recovery options. Use the response settings to change the model language or context. The interface language changes when you restart Studio.	Hier stellen Sie Oberfläche, Lesegröße und lokale Wiederherstellung ein. Antwortsprache und Kontext ändern Sie in den Antworteinstellungen. Die Oberflächensprache ändert sich nach einem Neustart von Studio.	Ajusta la interfaz, el tamaño del texto y la recuperación local. Usa los ajustes de respuesta para cambiar el idioma del modelo o el contexto. El idioma de la interfaz cambia al reiniciar Studio.	Regola l’interfaccia, la dimensione del testo e il recupero locale. Usa le impostazioni delle risposte per cambiare la lingua del modello o il contesto. La lingua dell’interfaccia cambia al riavvio di Studio.
+Synthèse	Summary	Zusammenfassung	Síntesis	Sintesi
+Type de synthèse	Summary type	Art der Zusammenfassung	Tipo de síntesis	Tipo di sintesi
+Points essentiels	Key points	Kernpunkte	Puntos clave	Punti essenziali
+Synthèse rédigée	Written summary	Ausformulierte Zusammenfassung	Síntesis redactada	Sintesi redatta
+Lancer la synthèse	Run summary	Zusammenfassung starten	Iniciar síntesis	Avvia sintesi
+Saisissez un texte à synthétiser.	Enter some text to summarise.	Geben Sie einen Text für die Zusammenfassung ein.	Escribe un texto para resumirlo.	Inserisci un testo da riassumere.
+Texte saisi	Entered text	Eingegebener Text	Texto introducido	Testo inserito
+Résultat de synthèse	Summary result	Ergebnis der Zusammenfassung	Resultado de la síntesis	Risultato della sintesi
+Références de synthèse	Summary references	Quellen der Zusammenfassung	Referencias de la síntesis	Riferimenti della sintesi
+Ouvrir le passage source	Open the source passage	Quellpassage öffnen	Abrir el pasaje fuente	Apri il passaggio sorgente
+Source : {0} · {1:N0} unités UTF-16.	Source: {0} · {1:N0} UTF-16 units.	Quelle: {0} · {1:N0} UTF-16-Einheiten.	Fuente: {0} · {1:N0} unidades UTF-16.	Fonte: {0} · {1:N0} unità UTF-16.
+Source : {0} · position {1:N0}, longueur {2:N0} (UTF-16).	Source: {0} · offset {1:N0}, length {2:N0} (UTF-16).	Quelle: {0} · Position {1:N0}, Länge {2:N0} (UTF-16).	Fuente: {0} · posición {1:N0}, longitud {2:N0} (UTF-16).	Fonte: {0} · posizione {1:N0}, lunghezza {2:N0} (UTF-16).
+Synthèse partielle · début traité : {0:N0} sur {1:N0} unités UTF-16.	Partial summary · processed prefix: {0:N0} of {1:N0} UTF-16 units.	Teilzusammenfassung · verarbeiteter Anfang: {0:N0} von {1:N0} UTF-16-Einheiten.	Síntesis parcial · inicio procesado: {0:N0} de {1:N0} unidades UTF-16.	Sintesi parziale · parte iniziale elaborata: {0:N0} di {1:N0} unità UTF-16.
+Périmètre traité : {0:N0} sur {1:N0} unités UTF-16.	Scope processed: {0:N0} of {1:N0} UTF-16 units.	Verarbeiteter Umfang: {0:N0} von {1:N0} UTF-16-Einheiten.	Alcance procesado: {0:N0} de {1:N0} unidades UTF-16.	Ambito elaborato: {0:N0} di {1:N0} unità UTF-16.
+[{0}] Position {1:N0} · {2:N0} unités UTF-16	[{0}] Offset {1:N0} · {2:N0} UTF-16 units	[{0}] Position {1:N0} · {2:N0} UTF-16-Einheiten	[{0}] Posición {1:N0} · {2:N0} unidades UTF-16	[{0}] Posizione {1:N0} · {2:N0} unità UTF-16
+Vérifiez le modèle et les réglages de synthèse.	Check the model and summary settings.	Prüfen Sie das Modell und die Einstellungen für die Zusammenfassung.	Revisa el modelo y los ajustes de síntesis.	Controlla il modello e le impostazioni della sintesi.
+Aucun passage exploitable.	No suitable passage found.	Keine geeignete Passage gefunden.	No se encontró ningún pasaje aprovechable.	Nessun passaggio utilizzabile.
+Les citations sont exactes. Vérifiez le contenu de la synthèse.	The quotations are exact. Verify the summary’s content.	Die Zitate sind wörtlich. Prüfen Sie den Inhalt der Zusammenfassung.	Las citas son exactas. Verifica el contenido de la síntesis.	Le citazioni sono esatte. Verifica il contenuto della sintesi.
+Passages exacts sélectionnés sur le périmètre indiqué.	Exact passages selected from the stated scope.	Wörtliche Passagen aus dem angegebenen Bereich.	Pasajes exactos seleccionados del alcance indicado.	Passaggi esatti selezionati dall’ambito indicato.
+Résultat partiel : éléments incomplets ou références écartées.	Partial result: incomplete items or rejected references.	Teilergebnis: unvollständige Elemente oder verworfene Quellenverweise.	Resultado parcial: elementos incompletos o referencias descartadas.	Risultato parziale: elementi incompleti o riferimenti scartati.
+Synthèse annulée.	Summary cancelled.	Zusammenfassung abgebrochen.	Síntesis cancelada.	Sintesi annullata.
+Synthèse indisponible.	Summary unavailable.	Zusammenfassung nicht verfügbar.	Síntesis no disponible.	Sintesi non disponibile.
+Citations disponibles	Available citations	Verfügbare Zitate	Citas disponibles	Citazioni disponibili
+IA locale	Local AI	Lokale KI	IA local	IA locale
+Aide · IA locale	Help · Local AI	Hilfe · Lokale KI	Ayuda · IA local	Aiuto · IA locale
+Ouvrir les réglages IA locale	Open local AI settings	Lokale KI einstellen	Abrir los ajustes de IA local	Apri le impostazioni dell’IA locale
+Fournisseur de conversation	Chat provider	Chat-Anbieter	Proveedor de conversación	Fornitore per la conversazione
+Fournisseur de recherche documentaire	Document search provider	Anbieter für die Dokumentensuche	Proveedor de búsqueda documental	Fornitore per la ricerca documentale
+Service à vérifier	Service to check	Zu prüfender Dienst	Servicio que se va a comprobar	Servizio da verificare
+Modèle de recherche documentaire	Document search model	Modell für die Dokumentensuche	Modelo de búsqueda documental	Modello di ricerca documentale
+Adresse Ollama	Ollama address	Ollama-Adresse	Dirección de Ollama	Indirizzo Ollama
+Adresse LM Studio	LM Studio address	LM Studio-Adresse	Dirección de LM Studio	Indirizzo LM Studio
+Jeton LM Studio (session)	LM Studio token (session)	LM Studio-Token (Sitzung)	Token de LM Studio (sesión)	Token di LM Studio (sessione)
+Démarrer Ollama au lancement de Studio	Start Ollama when Studio opens	Ollama beim Öffnen von Studio starten	Iniciar Ollama al abrir Studio	Avvia Ollama all’apertura di Studio
+Texte fictif du test	Sample text for the test	Fiktiver Testtext	Texto ficticio de prueba	Testo fittizio di prova
+Réponds uniquement : test local réussi.	Reply only: local test passed.	Antworte nur: Lokaler Test bestanden.	Responde solo: prueba local superada.	Rispondi soltanto: prova locale riuscita.
+Revérifier	Check again	Erneut prüfen	Volver a comprobar	Verifica di nuovo
+Choisir l’exécutable	Choose executable	Programmdatei auswählen	Elegir el ejecutable	Scegli l’eseguibile
+Démarrer le fournisseur	Start provider	Anbieter starten	Iniciar el proveedor	Avvia il fornitore
+Ouvrir le site officiel	Open official website	Offizielle Website öffnen	Abrir el sitio oficial	Apri il sito ufficiale
+Tester la connexion	Test connection	Verbindung testen	Probar conexión	Verifica la connessione
+Tester une réponse	Test a response	Antwort testen	Probar una respuesta	Prova una risposta
+Détails techniques	Technical details	Technische Details	Detalles técnicos	Dettagli tecnici
+Connexion refusée · serveur arrêté ou port incorrect.	Connection refused · server stopped or wrong port.	Verbindung abgelehnt · Server gestoppt oder falscher Port.	Conexión rechazada · servidor detenido o puerto incorrecto.	Connessione rifiutata · server fermo o porta errata.
+Serveur injoignable.	Server unreachable.	Server nicht erreichbar.	Servidor inaccesible.	Server irraggiungibile.
+Authentification du fournisseur requise ou jeton refusé.	Provider authentication required or token rejected.	Anbieter-Authentifizierung erforderlich oder Token abgelehnt.	El proveedor exige autenticación o ha rechazado el token.	Il fornitore richiede l’autenticazione o ha rifiutato il token.
+Service inattendu ou réponse API invalide.	Unexpected service or invalid API response.	Unerwarteter Dienst oder ungültige API-Antwort.	Servicio inesperado o respuesta de API no válida.	Servizio inatteso o risposta API non valida.
+Délai de vérification dépassé.	Check timed out.	Zeitlimit der Prüfung überschritten.	Se agotó el tiempo de comprobación.	Tempo di verifica scaduto.
+Adresse locale invalide. Utilisez HTTP sur 127.0.0.1, localhost ou [::1].	Invalid local address. Use HTTP on 127.0.0.1, localhost or [::1].	Ungültige lokale Adresse. HTTP mit 127.0.0.1, localhost oder [::1] verwenden.	Dirección local no válida. Usa HTTP con 127.0.0.1, localhost o [::1].	Indirizzo locale non valido. Usa HTTP con 127.0.0.1, localhost o [::1].
+Chemin d’exécutable invalide.	Invalid executable path.	Ungültiger Programmpfad.	Ruta del ejecutable no válida.	Percorso dell’eseguibile non valido.
+Le programme n’a pas pu démarrer.	The program could not start.	Das Programm konnte nicht starten.	No se pudo iniciar el programa.	Impossibile avviare il programma.
+Dans LM Studio, ouvrez Developer et choisissez Start server, puis revérifiez.	In LM Studio, open Developer, choose Start server, then check again.	In LM Studio den Bereich Developer öffnen, Start server wählen und erneut prüfen.	En LM Studio, abre Developer, elige Start server y vuelve a comprobar.	In LM Studio, apri Developer, scegli Start server e verifica di nuovo.
+Un autre Studio démarre déjà un fournisseur. Revérifiez après quelques instants.	Another Studio instance is starting a provider. Check again in a moment.	Eine andere Studio-Instanz startet bereits einen Anbieter. Gleich erneut prüfen.	Otra instancia de Studio está iniciando un proveedor. Vuelve a comprobar en unos instantes.	Un’altra istanza di Studio sta avviando un fornitore. Verifica di nuovo tra poco.
+Démarrage en cours…	Starting…	Wird gestartet…	Iniciando…	Avvio in corso…
+Installation · à vérifier	Installation · awaiting check	Installation · Prüfung ausstehend	Instalación · pendiente de comprobación	Installazione · da verificare
+Installation · chemin invalide	Installation · invalid path	Installation · ungültiger Pfad	Instalación · ruta no válida	Installazione · percorso non valido
+Installation · chemin invalide, programme retrouvé	Installation · invalid path, program found elsewhere	Installation · ungültiger Pfad, Programm woanders gefunden	Instalación · ruta no válida, programa encontrado en otra ubicación	Installazione · percorso non valido, programma trovato altrove
+Installation · introuvable	Installation · not found	Installation · nicht gefunden	Instalación · no encontrada	Installazione · non trovata
+Installation · localisée	Installation · found	Installation · gefunden	Instalación · localizada	Installazione · trovata
+API · {0}	API · {0}	API · {0}	API · {0}	API · {0}
+prête	ready	bereit	lista	pronta
+compatible OpenAI, LM Studio non confirmé	OpenAI-compatible, LM Studio unconfirmed	OpenAI-kompatibel, LM Studio nicht bestätigt	compatible con OpenAI, LM Studio sin confirmar	compatibile con OpenAI, LM Studio non confermato
+à vérifier	awaiting check	Prüfung ausstehend	pendiente de comprobación	da verificare
+LM Studio est ouvert. Activez le serveur depuis Developer → Start server.	LM Studio is open. Start the server from Developer → Start server.	LM Studio ist geöffnet. Den Server über Developer → Start server starten.	LM Studio está abierto. Activa el servidor en Developer → Start server.	LM Studio è aperto. Avvia il server da Developer → Start server.
+Modèles · inventaire indisponible	Models · inventory unavailable	Modelle · Inventar nicht verfügbar	Modelos · inventario no disponible	Modelli · inventario non disponibile
+Modèles · aucun modèle	Models · none found	Modelle · keine gefunden	Modelos · ninguno disponible	Modelli · nessuno disponibile
+Modèles · {0} détecté(s)	Models · {0} found	Modelle · {0} gefunden	Modelos · {0} detectados	Modelli · {0} rilevati
+Origine locale ou capacités inconnues pour certains modèles.	Local origin or capabilities are unknown for some models.	Bei einigen Modellen sind lokale Herkunft oder Fähigkeiten unbekannt.	Se desconoce el origen local o las capacidades de algunos modelos.	Per alcuni modelli l’origine locale o le funzionalità sono sconosciute.
+LM Studio ne fournit pas d’empreinte des poids. Core vérifie un vecteur témoin.	LM Studio does not report a weights fingerprint. Core checks a reference vector.	LM Studio meldet keine Prüfsumme der Gewichte. Core prüft einen Referenzvektor.	LM Studio no informa de una huella de los pesos. Core comprueba un vector de referencia.	LM Studio non fornisce un’impronta dei pesi. Core verifica un vettore di riferimento.
+Exécutable · {0}	Executable · {0}	Programmdatei · {0}	Ejecutable · {0}	Eseguibile · {0}
+Version ou API · {0}	Version or API · {0}	Version oder API · {0}	Versión o API · {0}	Versione o API · {0}
+capacité inconnue	capability unknown	Fähigkeit unbekannt	capacidad desconocida	funzionalità sconosciuta
+conversation	chat	Unterhaltung	conversación	conversazione
+recherche documentaire	document search	Dokumentensuche	búsqueda documental	ricerca documentale
+autre usage	other use	andere Verwendung	otro uso	altro uso
+Choisissez des modèles locaux dans LM Studio et gardez LM Link désactivé pour une exécution sur ce poste.	Select local models in LM Studio and keep LM Link off to run on this computer.	In LM Studio lokale Modelle auswählen und LM Link ausgeschaltet lassen, damit die Verarbeitung hier erfolgt.	Elige modelos locales en LM Studio y mantén LM Link desactivado para ejecutar en este equipo.	Scegli modelli locali in LM Studio e lascia LM Link disattivato per eseguire su questo computer.
+Exécutables	Executables	Programmdateien	Ejecutables	Eseguibili
+Impossible d’ouvrir le site officiel.	Could not open the official website.	Die offizielle Website konnte nicht geöffnet werden.	No se pudo abrir el sitio oficial.	Impossibile aprire il sito ufficiale.
+Le modèle de recherche a changé. Réindexez les documents de session.	The search model changed. Reindex the session documents.	Das Suchmodell wurde geändert. Die Sitzungsdokumente erneut indexieren.	Ha cambiado el modelo de búsqueda. Vuelve a indexar los documentos de la sesión.	Il modello di ricerca è cambiato. Reindicizza i documenti della sessione.
+Préférences IA locale enregistrées.	Local AI preferences saved.	Einstellungen für lokale KI gespeichert.	Preferencias de IA local guardadas.	Preferenze dell’IA locale salvate.
+Le modèle a terminé sans texte.	The model finished without returning text.	Das Modell hat keinen Text zurückgegeben.	El modelo terminó sin devolver texto.	Il modello ha terminato senza restituire testo.
+LM Studio · contrôle du raisonnement inconnu. Le flux de raisonnement est masqué.	LM Studio · reasoning controls are unknown. Reasoning output is hidden.	LM Studio · Steuerung des Denkmodus unbekannt. Die Denkausgabe bleibt verborgen.	LM Studio · control de razonamiento desconocido. La salida de razonamiento está oculta.	LM Studio · controllo del ragionamento sconosciuto. Il flusso di ragionamento è nascosto.
+Le fournisseur local ne répond pas. Votre saisie est conservée.	The local provider is not responding. Your input is kept.	Der lokale Anbieter antwortet nicht. Die Eingabe bleibt erhalten.	El proveedor local no responde. Se conserva el texto introducido.	Il fornitore locale non risponde. Il testo inserito viene conservato.
+Les vecteurs sont incompatibles. Réindexez les documents de session.	The vectors are incompatible. Reindex the session documents.	Die Vektoren sind inkompatibel. Die Sitzungsdokumente erneut indexieren.	Los vectores son incompatibles. Vuelve a indexar los documentos de la sesión.	I vettori sono incompatibili. Reindicizza i documenti della sessione.
+Origine locale ou capacités inconnues pour ce modèle.	Local origin or capabilities are unknown for this model.	Lokale Herkunft oder Fähigkeiten dieses Modells sind unbekannt.	Se desconoce el origen local o las capacidades de este modelo.	L’origine locale o le funzionalità di questo modello sono sconosciute.
+Ce modèle ne prend pas en charge cet usage.	This model does not support this use.	Dieses Modell unterstützt diese Verwendung nicht.	Este modelo no admite este uso.	Questo modello non supporta questo utilizzo.
+Le modèle LM Studio ne fournit pas le contexte demandé. Ajustez le contexte dans Studio ou dans LM Studio.	The LM Studio model cannot provide the requested context. Adjust the context in Studio or LM Studio.	Das LM Studio-Modell bietet das angeforderte Kontextfenster nicht. Den Kontext in Studio oder LM Studio anpassen.	El modelo de LM Studio no ofrece el contexto solicitado. Ajusta el contexto en Studio o LM Studio.	Il modello di LM Studio non offre il contesto richiesto. Regola il contesto in Studio o in LM Studio.
+Revérifier recherche le programme et interroge son API. Tester la connexion lit l’état et les modèles. Tester une réponse envoie uniquement le texte fictif affiché. Choisissez les modèles de conversation et de recherche séparément, puis enregistrez. Après un changement de modèle de recherche, réindexez les documents depuis la page Documents.	Check again locates the program and probes its API. Test connection reads the status and model list. Test a response sends only the displayed sample text. Choose the chat and search models separately, then save. After changing the search model, reindex the documents on the Documents page.	Erneut prüfen sucht das Programm und prüft seine API. Verbindung testen liest Status und Modellliste. Antwort testen sendet nur den fiktiven Testtext. Modelle für Unterhaltung und Suche getrennt wählen und speichern. Nach einem Wechsel des Suchmodells die Dokumente erneut indexieren.	Volver a comprobar localiza el programa y consulta su API. Probar conexión lee el estado y los modelos. Probar una respuesta solo envía el texto ficticio que se muestra. Elige por separado los modelos de conversación y búsqueda y guarda los cambios. Si cambias el modelo de búsqueda, vuelve a indexar los documentos.	Verifica di nuovo cerca il programma e interroga la sua API. Verifica la connessione legge lo stato e i modelli. Prova una risposta invia solo il testo fittizio mostrato. Scegli separatamente i modelli di conversazione e ricerca, poi salva. Dopo aver cambiato il modello di ricerca, reindicizza i documenti.
+Conversation	Conversation	Gespräch	Conversación	Conversazione
+Travail sur un texte	Text workspace	Text bearbeiten	Trabajar con texto	Lavoro sul testo
+Proposition	Suggestion	Vorschlag	Propuesta	Proposta
+Préparation	Preparing	Vorbereitung	Preparando	Preparazione
+Réponse en cours	Responding	Antwort läuft	Respondiendo	Risposta in corso
+Annulation en cours	Cancelling	Wird abgebrochen	Cancelando	Annullamento in corso
+Langues et réponses	Languages and responses	Sprachen und Antworten	Idiomas y respuestas	Lingue e risposte
+Réflexion du modèle	Model reasoning	Modellschlussfolgerung	Razonamiento del modelo	Ragionamento del modello
+Récupération et diagnostics	Recovery and diagnostics	Wiederherstellung und Diagnose	Recuperación y diagnóstico	Ripristino e diagnostica
+Préparer un document	Prepare a document	Dokument vorbereiten	Preparar un documento	Preparare un documento
+Fil de conversation	Conversation thread	Gesprächsverlauf	Hilo de conversación	Conversazione
+Icônes et intitulés	Icons and labels	Symbole und Beschriftungen	Iconos y etiquetas	Icone ed etichette
+Animer le robot pendant les réponses	Animate the robot during responses	Roboter während Antworten animieren	Animar el robot durante las respuestas	Anima il robot durante le risposte
+Exemple : contrat, statut, signé. La valeur doit apparaître une seule fois dans le texte.	Example: contract, status, signed. The value must occur once in the text.	Beispiel: Vertrag, Status, unterzeichnet. Der Wert muss genau einmal im Text vorkommen.	Ejemplo: contrato, estado, firmado. El valor debe aparecer una sola vez en el texto.	Esempio: contratto, stato, firmato. Il valore deve comparire una sola volta nel testo.
+Envoyer la demande — Ctrl+Entrée	Send request — Ctrl+Enter	Anfrage senden — Strg+Eingabe	Enviar la solicitud — Ctrl+Intro	Invia richiesta — Ctrl+Invio
+Arrêter cette demande	Stop this request	Diese Anfrage abbrechen	Detener esta solicitud	Interrompi questa richiesta
+Corriger l’orthographe et la grammaire	Correct spelling and grammar	Rechtschreibung und Grammatik korrigieren	Corregir la ortografía y la gramática	Correggi ortografia e grammatica
+Reformuler le texte	Rewrite the text	Text umformulieren	Reformular el texto	Riformula il testo
+Faire une synthèse	Summarize	Zusammenfassen	Resumir	Riassumi
+Copier la proposition	Copy suggestion	Vorschlag kopieren	Copiar la propuesta	Copia la proposta
+Copier la réponse	Copy response	Antwort kopieren	Copiar la respuesta	Copia la risposta
+Ouvrir un fichier pris en charge	Open a supported file	Unterstützte Datei öffnen	Abrir un archivo compatible	Apri un file supportato
+Réindexer ce document	Reindex this document	Dieses Dokument neu indizieren	Reindexar este documento	Reindicizza questo documento
+Retirer le document de l’index de session	Remove the document from the session index	Dokument aus dem Sitzungsindex entfernen	Retirar el documento del índice de sesión	Rimuovi il documento dall’indice di sessione
+À propos d’OpenDarkAI Studio	About OpenDarkAI Studio	Über OpenDarkAI Studio	Acerca de OpenDarkAI Studio	Informazioni su OpenDarkAI Studio
+Aucune réponse reçue.	No response received.	Keine Antwort erhalten.	No se recibió ninguna respuesta.	Nessuna risposta ricevuta.
+{0} · connecté	{0} · connected	{0} · verbunden	{0} · conectado	{0} · connesso
+Icônes seules	Icons only	Nur Symbole	Solo iconos	Solo icone
+Présentation des outils de texte	Text tool display	Darstellung der Textwerkzeuge	Vista de herramientas de texto	Visualizzazione degli strumenti di testo
+Français	French	Französisch	Francés	Francese
+Anglais	English	Englisch	Inglés	Inglese
+Allemand	German	Deutsch	Alemán	Tedesco
+Espagnol	Spanish	Spanisch	Español	Spagnolo
+Italien	Italian	Italienisch	Italiano	Italiano
+Ce modèle sur mon PC	This model on my PC	Dieses Modell auf meinem PC	Este modelo en mi PC	Questo modello sul mio PC
+Aide · Ce modèle sur mon PC	Help · This model on my PC	Hilfe · Dieses Modell auf meinem PC	Ayuda · Este modelo en mi PC	Aiuto · Questo modello sul mio PC
+Le test facultatif envoie une phrase fictive au modèle choisi via Core. Dépliez les détails pour consulter les réglages et les mesures disponibles.	The optional test sends a fictional sentence to the selected model through Core. Expand the details for settings and available measurements.	Der optionale Test sendet über Core einen fiktiven Satz an das gewählte Modell. Klappen Sie die Details für Einstellungen und Messwerte auf.	La prueba opcional envía una frase ficticia al modelo elegido a través de Core. Abre los detalles para ver los ajustes y las mediciones disponibles.	Il test facoltativo invia una frase fittizia al modello scelto tramite Core. Espandi i dettagli per vedere le impostazioni e le misure disponibili.
+Votre ordinateur	Your computer	Ihr Computer	Tu equipo	Il tuo computer
+Modèle et usages	Model and uses	Modell und Einsatz	Modelo y usos	Modello e utilizzi
+Conseils et essai	Advice and test	Tipps und Test	Consejos y prueba	Consigli e test
+Tester sur ce PC	Test on this PC	Auf diesem PC testen	Probar en este PC	Prova su questo PC
+Choisir un modèle	Choose a model	Modell auswählen	Elegir un modelo	Scegli un modello
+Portable	Laptop	Notebook	Portátil	Portatile
+Fixe	Desktop	Desktop-PC	Sobremesa	Computer fisso
+Indéterminé	Unknown	Unbekannt	Desconocido	Sconosciuto
+Indéterminée	Unknown	Unbekannt	Desconocida	Sconosciuta
+Sur batterie	On battery	Im Akkubetrieb	Con batería	A batteria
+Sur secteur	Plugged in	Am Netz	Conectado a la corriente	Alimentato dalla rete
+Activé	On	Aktiv	Activado	Attivo
+Alimentation · {0} · Économiseur · {1}	Power · {0} · Energy saver · {1}	Stromversorgung · {0} · Energiesparmodus · {1}	Alimentación · {0} · Ahorro de energía · {1}	Alimentazione · {0} · Risparmio energetico · {1}
+{0:N1} Gio	{0:N1} GiB	{0:N1} GiB	{0:N1} GiB	{0:N1} GiB
+Embeddings pour la recherche documentaire.	Embeddings for document search.	Embeddings für die Dokumentensuche.	Embeddings para la búsqueda documental.	Embedding per la ricerca documentale.
+Conversation et travail sur un texte.	Conversation and text editing.	Unterhaltung und Textbearbeitung.	Conversación y edición de textos.	Conversazione e revisione del testo.
+Capacité non confirmée.	Capability unconfirmed.	Funktion nicht bestätigt.	Capacidad sin confirmar.	Funzionalità non confermata.
+Lieu d’exécution non confirmé.	Execution location unconfirmed.	Ausführungsort nicht bestätigt.	Lugar de ejecución sin confirmar.	Luogo di esecuzione non confermato.
+Vérifiez la correction, les calculs et les synthèses. La rapidité ne mesure pas la fiabilité.	Check corrections, calculations and summaries. Speed does not measure reliability.	Prüfen Sie Korrekturen, Berechnungen und Zusammenfassungen. Geschwindigkeit sagt nichts über die Zuverlässigkeit aus.	Revisa las correcciones, los cálculos y los resúmenes. La rapidez no mide la fiabilidad.	Verifica correzioni, calcoli e sintesi. La velocità non misura l’affidabilità.
+Pour une longue séance, vous pouvez brancher le portable.	For a long session, you can plug in the laptop.	Für längere Sitzungen können Sie das Notebook ans Netz anschließen.	Para una sesión larga, puedes enchufar el portátil.	Per una sessione lunga puoi collegare il portatile alla rete.
+Un contexte plus grand demande davantage de mémoire. Adaptez-le à la longueur du texte.	A larger context needs more memory. Adjust it to the length of the text.	Ein größerer Kontext benötigt mehr Speicher. Passen Sie ihn an die Textlänge an.	Un contexto mayor requiere más memoria. Ajústalo a la longitud del texto.	Un contesto più ampio richiede più memoria. Adattalo alla lunghezza del testo.
+Aucun essai adapté aux embeddings dans cette fiche.	This panel has no test for embeddings.	In dieser Ansicht gibt es keinen Test für Embeddings.	Esta ficha no incluye una prueba para embeddings.	Questa scheda non include un test per gli embedding.
+Si l’attente vous gêne, essayez un modèle conversationnel plus léger déjà installé.	If the wait is too long, try a smaller chat model that is already installed.	Bei langen Wartezeiten können Sie ein kleineres installiertes Chatmodell ausprobieren.	Si la espera es larga, prueba un modelo de conversación más ligero ya instalado.	Se l’attesa è lunga, prova un modello di conversazione più leggero già installato.
+Essai en cours	Test running	Test läuft	Prueba en curso	Test in corso
+Aucun essai effectué	No test run yet	Noch kein Test durchgeführt	Aún no se ha hecho ninguna prueba	Nessun test eseguito
+Essai terminé	Test finished	Test abgeschlossen	Prueba terminada	Test completato
+Essai interrompu	Test interrupted	Test unterbrochen	Prueba interrumpida	Test interrotto
+Mesures partielles	Partial measurements	Teilweise Messwerte	Mediciones parciales	Misure parziali
+Essai échoué	Test failed	Test fehlgeschlagen	Prueba fallida	Test non riuscito
+Délai de l’essai dépassé.	Test timed out.	Zeitlimit des Tests überschritten.	Se agotó el tiempo de la prueba.	Tempo del test scaduto.
+Résultat historique · conditions différentes	Previous result · conditions changed	Früheres Ergebnis · andere Bedingungen	Resultado anterior · condiciones distintas	Risultato precedente · condizioni diverse
+Mémoire insuffisante signalée. Réduisez le contexte, fermez des applications ou essayez un modèle plus léger.	Insufficient memory reported. Reduce the context, close applications, or try a smaller model.	Zu wenig Speicher gemeldet. Verkleinern Sie den Kontext, schließen Sie Anwendungen oder testen Sie ein kleineres Modell.	Se ha indicado memoria insuficiente. Reduce el contexto, cierra aplicaciones o prueba un modelo más ligero.	Memoria insufficiente segnalata. Riduci il contesto, chiudi delle applicazioni o prova un modello più leggero.
+Premier texte · {0} ms · Durée totale · {1} ms	First text · {0} ms · Total time · {1} ms	Erster Text · {0} ms · Gesamtdauer · {1} ms	Primer texto · {0} ms · Duración total · {1} ms	Primo testo · {0} ms · Durata totale · {1} ms
+Le délai peut inclure l’attente, le chargement et le traitement de l’entrée. Cet essai porte sur un texte court.	The delay can include queueing, loading and input processing. This test uses a short text.	Die Dauer kann Wartezeit, Laden und Eingabeverarbeitung umfassen. Dieser Test verwendet einen kurzen Text.	El tiempo puede incluir espera, carga y procesamiento de la entrada. La prueba usa un texto breve.	Il tempo può includere attesa, caricamento ed elaborazione dell’input. Il test usa un testo breve.
+Le délai réel n’a pas encore été mesuré.	Actual latency has yet to be measured.	Die tatsächliche Wartezeit wurde noch nicht gemessen.	Aún no se ha medido el tiempo real.	Il tempo effettivo non è ancora stato misurato.
+Processeur · {0}	Processor · {0}	Prozessor · {0}	Procesador · {0}	Processore · {0}
+RAM physique · {0} · Disponible au relevé · {1}	Physical RAM · {0} · Available at sampling · {1}	Physischer RAM · {0} · Bei Messung verfügbar · {1}	RAM física · {0} · Disponible al medir · {1}	RAM fisica · {0} · Disponibile al rilevamento · {1}
+Mémoire GPU dédiée, partagée ou unifiée · {0}	Dedicated, shared or unified GPU memory · {0}	Dedizierter, geteilter oder gemeinsamer GPU-Speicher · {0}	Memoria GPU dedicada, compartida o unificada · {0}	Memoria GPU dedicata, condivisa o unificata · {0}
+Quantification · {0}	Quantization · {0}	Quantisierung · {0}	Cuantización · {0}	Quantizzazione · {0}
+Contexte demandé · {0} · Contexte chargé détecté · {1}	Requested context · {0} · Detected loaded context · {1}	Angeforderter Kontext · {0} · Erkannter geladener Kontext · {1}	Contexto solicitado · {0} · Contexto cargado detectado · {1}	Contesto richiesto · {0} · Contesto caricato rilevato · {1}
+Réflexion demandée · {0} · Application par le moteur · {1}	Requested thinking · {0} · Applied by engine · {1}	Angefordertes Denken · {0} · Vom System angewendet · {1}	Reflexión solicitada · {0} · Aplicada por el motor · {1}	Ragionamento richiesto · {0} · Applicato dal motore · {1}
+Dernier essai · {0} · {1} · {2}	Last test · {0} · {1} · {2}	Letzter Test · {0} · {1} · {2}	Última prueba · {0} · {1} · {2}	Ultimo test · {0} · {1} · {2}
+Réglages de l’essai · Contexte {0} · Réflexion {1} · Créativité {2} · Langue {3}	Test settings · Context {0} · Thinking {1} · Creativity {2} · Language {3}	Testparameter · Kontext {0} · Denken {1} · Kreativität {2} · Sprache {3}	Ajustes de la prueba · Contexto {0} · Reflexión {1} · Creatividad {2} · Idioma {3}	Impostazioni del test · Contesto {0} · Ragionamento {1} · Creatività {2} · Lingua {3}
+Chargement · {0} ms · Génération · {1} tokens/s	Loading · {0} ms · Generation · {1} tokens/s	Laden · {0} ms · Generierung · {1} Token/s	Carga · {0} ms · Generación · {1} tokens/s	Caricamento · {0} ms · Generazione · {1} token/s
+Les compteurs du moteur peuvent inclure des tokens hors du texte affiché.	Engine counters may include tokens outside the displayed text.	Die Zähler können Token außerhalb des sichtbaren Textes enthalten.	Los contadores del motor pueden incluir tokens que no aparecen en el texto.	I contatori del motore possono includere token al di fuori del testo visualizzato.
+{0} · Dédiée {1} · Limite partagée {2}	{0} · Dedicated {1} · Shared limit {2}	{0} · Dediziert {1} · Gemeinsames Limit {2}	{0} · Dedicada {1} · Límite compartido {2}	{0} · Dedicata {1} · Limite condiviso {2}
+Le fournisseur a interrompu la génération.	The provider interrupted generation.	Der Anbieter hat die Generierung unterbrochen.	El proveedor interrumpió la generación.	Il fornitore ha interrotto la generazione.
+Le fournisseur a refusé la demande.	The provider rejected the request.	Der Anbieter hat die Anfrage abgelehnt.	El proveedor rechazó la solicitud.	Il fornitore ha rifiutato la richiesta.
+Le flux s’est terminé avant la confirmation du fournisseur.	The stream ended before the provider confirmed completion.	Der Stream endete vor der Abschlussbestätigung des Anbieters.	El flujo terminó antes de que el proveedor confirmara el final.	Il flusso è terminato prima della conferma del fornitore.
