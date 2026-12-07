@@ -2,7 +2,9 @@
 
 OpenDarkAI Studio est une application de bureau pour converser avec des modèles, travailler sur des textes et rechercher des passages dans des documents. OpenDarkAI Core fournit l’API utilisée par Studio et les clients C# et Rust. Studio propose le thème Bleu nuit, cinq langues, des commandes accessibles au clavier et une taille de lecture de 16 à 22 DIP.
 
-## Ce modèle sur mon PC
+## Points forts
+
+### Ce modèle sur mon PC
 
 La fiche est disponible près du sélecteur de modèle dans **Assistant** et depuis **Paramètres → IA locale**. Elle présente le matériel et l’alimentation détectés, le rôle et les réglages du modèle, ainsi que les informations indisponibles. L’essai facultatif envoie une phrase fictive via Core et mesure le délai jusqu’au premier texte et la durée totale. Les conseils distinguent la rapidité, les usages du modèle et la fiabilité des réponses.
 
