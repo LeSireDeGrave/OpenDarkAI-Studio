@@ -58,10 +58,10 @@ internal sealed partial class StudioWindow : Window
     private readonly TextBox context = Field("Contexte", "4096"),
         creativity = Field("Créativité", "0"),
         accessToken = Field("Jeton Core partagé", "Jeton de cette instance");
-    private readonly TextBlock studioStatus = Label("Studio prêt", 14, true),
-        coreStatus = Label("Core · vérification…", 13), ollamaStatus = Label("Ollama · vérification…", 13),
-        operationStatus = Label("Prêt", 14), modelNote = Label("", 13);
-    private readonly Button send = Action("Envoyer", true), stop = Action("Arrêter"),
+    private readonly TextBlock coreStatus = Label("Core · vérification…", 13),
+        ollamaStatus = Label("Ollama · vérification…", 13, false, Muted),
+        operationStatus = Label("Prêt", 14), modelNote = Label("", 13, false, Muted);
+    private readonly Button send = Action("Envoyer", true),
         copy = Action("Copier"), next = Action("Nouvelle conversation"),
         correct = Action("Corriger"), rewrite = Action("Reformuler"), translate = Action("Traduire");
     private readonly TextBlock serviceDetails = Label("", 13, false, Muted);
@@ -81,14 +81,7 @@ internal sealed partial class StudioWindow : Window
     {
         public Message[] History { get; set; } = [];
         public string Input { get; set; } = "";
-        public string Response { get; set; } = "";
-        public string Original { get; set; } = "";
-        public string Reflection { get; set; } = "";
-        public WorkBuffer Text { get; set; } = new();
-        public string Tool { get; set; } = "correct";
-        public bool ShowThinking { get; set; }
-        public string? LastPrompt { get; set; }
-        public int PriorMessages { get; set; }
+        public WorkBuffer Result { get; set; } = new();
         public override string ToString() => Ui.F("Conversation {0}", number);
     }
 
@@ -96,14 +89,15 @@ internal sealed partial class StudioWindow : Window
     {
         Title = "OpenDarkAI Studio";
         Icon = BrandIcon.Value;
-        Width = 1190;
-        Height = 775;
-        MinWidth = 790;
-        MinHeight = 520;
+        Width = 1240;
+        Height = 800;
+        MinWidth = 480;
+        MinHeight = 460;
         Background = Canvas;
         FontFamily = new FontFamily("Segoe UI");
         Foreground = Ink;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        proposalLanguage = Ui.Languages.Contains(initial.TranslationLanguage) ? initial.TranslationLanguage : "en";
         language.SelectedIndex = LanguageIndex(initial.Language);
         thinking.SelectedIndex = initial.Thinking switch { "on" => 1, "hidden" => 2, _ => 0 };
         context.Text = Math.Clamp(initial.Context, 1024, 32768).ToString(Ui.Culture);
@@ -113,55 +107,7 @@ internal sealed partial class StudioWindow : Window
         threads.MinWidth = 142;
         threads.SelectionChanged += (_, _) => SwitchDraft();
         ResetConversation();
-        var nav = Vertical(8);
-        var logo = new Image { Source = BrandBitmap.Value, Width = 42, Height = 42,
-            Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left, IsHitTestVisible = false,
-            RenderTransform = robotRotation };
-        var brand = Vertical(3, logo, Label("OpenDarkAI", 17, true), Label("Studio", 30, true));
-        brand.Margin = new Thickness(9, 18, 5, 24);
-        nav.Children.Add(brand);
-        AddPage("Assistant", Assistant(), nav);
-        AddPage("Documents", Documents(), nav);
-        AddPage("Paramètres", Preferences(), nav);
-        var shell = new Grid { ColumnDefinitions = new("170,*") };
-        var about = Action("À propos");
-        ActionCaption(about, "À propos");
-        about.HorizontalAlignment = HorizontalAlignment.Stretch;
-        about.Click += async (_, _) => await ShowAbout();
-        var rail = new Grid { RowDefinitions = new("*,Auto") };
-        rail.Children.Add(new ScrollViewer { Content = nav });
-        Put(rail, about, 1);
-        shell.Children.Add(new Border { Background = Rail, Padding = new Thickness(12), Child = rail });
-        var main = new Grid { RowDefinitions = new("Auto,*,Auto"), Margin = new Thickness(22, 18, 22, 13) };
-        Grid.SetColumn(main, 1);
-        shell.Children.Add(main);
-        var strip = new WrapPanel { Orientation = Orientation.Horizontal };
-        foreach (var item in new[] { studioStatus, coreStatus, ollamaStatus })
-        {
-            item.Margin = new Thickness(0, 0, 18, 8);
-            strip.Children.Add(item);
-        }
-        var processing = Wrap(processingStatus, stop);
-        var header = Vertical(4, strip, processing);
-        main.Children.Add(header);
-        AutomationProperties.SetLiveSetting(processingStatus, AutomationLiveSetting.Polite);
-        robotTimer.Tick += (_, _) =>
-        {
-            robotRotation.Angle = robotClock.Elapsed.TotalMilliseconds % 3000 * 0.12;
-            foreach (var rotation in trialRobots) rotation.Angle = robotRotation.Angle;
-        };
-        Grid.SetRow(pages, 1);
-        main.Children.Add(pages);
-        operationStatus.Margin = new Thickness(0, 9, 0, 0);
-        operationStatus.PropertyChanged += (_, e) =>
-        {
-            if (e.Property == TextBlock.TextProperty)
-                operationStatus.Foreground = StatusBrush(operationStatus.Text);
-        };
-        AutomationProperties.SetLiveSetting(operationStatus, AutomationLiveSetting.Polite);
-        Grid.SetRow(operationStatus, 2);
-        main.Children.Add(operationStatus);
-        Content = shell;
+        Content = BuildShell();
         Navigate("Assistant");
         ApplyAppearance();
 
@@ -170,7 +116,7 @@ internal sealed partial class StudioWindow : Window
         rewrite.Click += async (_, _) => await Generate("rewrite");
         translate.Click += async (_, _) => await Generate("translate");
         next.Click += (_, _) => ResetConversation();
-        stop.Click += (_, _) => CancelActive();
+        pageStop.Click += (_, _) => CancelActive();
         copy.Click += async (_, _) =>
         {
             if (Clipboard is { } clipboard && !string.IsNullOrEmpty(answer.Text))
@@ -181,9 +127,14 @@ internal sealed partial class StudioWindow : Window
         };
         compose.AddHandler(KeyDownEvent, async (_, e) =>
         {
-            if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control)) { e.Handled = true; await Generate(textMode ? selectedTool : "chat"); }
-            if (e.Key == Key.Escape && active is not null) { e.Handled = true; CancelActive(); }
+            if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control)) { e.Handled = true; await Generate("chat"); }
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Key != Key.Escape || (active is null && localAiWork is null)) return;
+            e.Handled = true;
+            CancelActive();
+        }, RoutingStrategies.Tunnel);
         models.SelectionChanged += (_, _) => ShowModelNote();
         thinking.SelectionChanged += (_, _) => ShowModelNote();
         InitDraft();
@@ -194,7 +145,12 @@ internal sealed partial class StudioWindow : Window
             if (localAi is { AutoStart: true, ChatProvider: LocalAiSettings.Ollama })
                 await AutoStartOllama();
             await Refresh(true);
-            if (!shuttingDown) { monitor.Start(); compose.Focus(); }
+            if (!shuttingDown)
+            {
+                monitor.Start();
+                if (ReferenceEquals(pages.Content, navigation["Assistant"].View) && FocusManager?.GetFocusedElement() is null)
+                    compose.Focus();
+            }
         };
         monitor.Tick += async (_, _) => await Refresh(false);
         Closing += async (_, e) =>
@@ -223,13 +179,82 @@ internal sealed partial class StudioWindow : Window
         SetBusy(false);
     }
 
+    private Control BuildShell()
+    {
+        var nav = Vertical(4);
+        AddPage("Assistant", Assistant(), nav);
+        AddPage("Documents", Documents(), nav);
+        AddPage("IA locale", LocalAiPage(), nav);
+        AddPage("Paramètres", Preferences(), nav);
+        var about = Action("À propos");
+        ActionCaption(about, "À propos");
+        about.Classes.Add("navigation");
+        about.HorizontalAlignment = HorizontalAlignment.Stretch;
+        about.HorizontalContentAlignment = HorizontalAlignment.Left;
+        about.Click += async (_, _) => await ShowAbout(about);
+        var rail = new Grid { RowDefinitions = new("*,Auto"), RowSpacing = 10 };
+        rail.Children.Add(new ScrollViewer { Content = nav });
+        Put(rail, about, 1);
+        var body = new Grid { ColumnDefinitions = new("205,*") };
+        body.Children.Add(new Border { Background = Rail, BorderBrush = Line, BorderThickness = new Thickness(0, 0, 1, 0),
+            Padding = new Thickness(9, 14), Child = rail });
+        var work = new Border { Padding = new Thickness(18, 14), Child = pages };
+        Put(body, work, 0, 1);
+        SizeChanged += (_, _) =>
+        {
+            var width = ClientSize.Width;
+            body.ColumnDefinitions[0].Width = new GridLength(width < 650 ? 136 : width < 1000 ? 168 : 205);
+            work.Padding = width < 650 ? new Thickness(10) : new Thickness(18, 14);
+        };
+
+        var logo = new Image { Source = BrandBitmap.Value, Width = 40, Height = 40,
+            Stretch = Stretch.Uniform, IsHitTestVisible = false, RenderTransform = robotRotation };
+        var brand = Horizontal(logo, Label("OpenDarkAI Studio", 18, true));
+        var headerLine = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(brand, Dock.Left);
+        headerLine.Children.Add(brand);
+        var provider = new Border { Padding = new Thickness(12, 0, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Child = ollamaStatus };
+        headerLine.Children.Add(provider);
+        var header = new Border { MinHeight = 64, Background = Rail, Padding = new Thickness(14, 8),
+            BorderBrush = Line, BorderThickness = new Thickness(0, 0, 0, 1), Child = headerLine };
+
+        ActionCaption(pageStop, "Arrêter");
+        var status = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(pageStop, Dock.Right);
+        pageStop.Margin = new Thickness(10, 0, 0, 0);
+        status.Children.Add(pageStop);
+        status.Children.Add(Vertical(2, processingStatus, operationStatus));
+        var footer = new Border { MinHeight = 42, Background = Rail, Padding = new Thickness(14, 5),
+            BorderBrush = Line, BorderThickness = new Thickness(0, 1, 0, 0), Child = status };
+        AutomationProperties.SetLiveSetting(processingStatus, AutomationLiveSetting.Polite);
+        robotTimer.Tick += (_, _) =>
+        {
+            robotRotation.Angle = robotClock.Elapsed.TotalMilliseconds % 3000 * 0.12;
+            foreach (var rotation in trialRobots) rotation.Angle = robotRotation.Angle;
+        };
+        operationStatus.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == TextBlock.TextProperty)
+                operationStatus.Foreground = StatusBrush(operationStatus.Text);
+        };
+        AutomationProperties.SetLiveSetting(operationStatus, AutomationLiveSetting.Polite);
+        var shell = new Grid { RowDefinitions = new("Auto,*,Auto") };
+        shell.Children.Add(header);
+        Put(shell, body, 1);
+        Put(shell, footer, 2);
+        return shell;
+    }
+
     private Control Preferences()
     {
         var save = Action("Enregistrer", true);
         var retry = Action("Actualiser la connexion");
         var authenticate = Action("Utiliser ce jeton");
+        var locale = Select("Langue de l’interface", Ui.Languages.Select(Ui.Name).ToArray());
+        locale.SelectedIndex = LanguageIndex(StudioOptions.Load().Language);
         var translateChoice = settingsTranslation;
-        translateChoice.SelectedIndex = LanguageIndex("en");
+        translateChoice.SelectedIndex = LanguageIndex(proposalLanguage);
         translateChoice.SelectionChanged += (_, _) => UpdateTranslationLanguage(Ui.Languages[Math.Max(0, translateChoice.SelectedIndex)]);
         save.Click += (_, _) =>
         {
@@ -243,7 +268,12 @@ internal sealed partial class StudioWindow : Window
                     updated.Save();
                     localAi = updated;
                 }
-                operationStatus.Text = Ui.T("Préférences techniques enregistrées.");
+                var options = StudioOptions.Load();
+                var interfaceLanguage = Ui.Languages[Math.Max(0, locale.SelectedIndex)];
+                if (options.Language != interfaceLanguage) (options with { Language = interfaceLanguage }).Save();
+                operationStatus.Text = Ui.T(interfaceLanguage == Ui.Culture.TwoLetterISOLanguageName
+                    ? "Préférences techniques enregistrées."
+                    : "Préférences enregistrées. La langue d’interface sera appliquée au prochain lancement.");
             }
             catch (Exception e) when (LocalSession.StorageError(e))
             { operationStatus.Text = Ui.T("Impossible d’enregistrer les préférences."); }
@@ -263,7 +293,8 @@ internal sealed partial class StudioWindow : Window
         };
         var advanced = Vertical(7, Label("Contexte (1 024–32 768 tokens)", 14), context,
             Label("Créativité (0–1,5)", 14), creativity);
-        var settings = Panel(Vertical(9, Label("Langues et réponses", 19, true), Label("Langue de réponse", 14), language,
+        var settings = Panel(Vertical(9, Label("Langues et réponses", 19, true), Label("Langue de l’interface"), locale,
+            Label("Langue de réponse", 14), language,
             Label("Langue cible de traduction", 14), translateChoice, Label("Réflexion du modèle", 14), thinking,
             new Expander { Header = Ui.T("Réglages avancés"), Content = advanced, IsExpanded = false },
             Wrap(save)));
@@ -274,14 +305,12 @@ internal sealed partial class StudioWindow : Window
         var changeAppearance = Action("Taille du texte et décorations");
         ActionCaption(changeAppearance, "Taille du texte et décorations");
         changeAppearance.Click += async (_, _) => await ShowAppearance();
-        var display = Panel(Vertical(8, Label("Apparence", 19, true), Label("Bleu nuit", 14), Wrap(changeAppearance)));
-        var local = Action("Ouvrir les réglages IA locale");
-        ActionCaption(local, "Ouvrir les réglages IA locale");
-        local.Click += async (_, _) => await ShowLocalAi();
-        var sections = Vertical(10, Heading("Paramètres"),
-            Panel(Vertical(8, Label("IA locale", 19, true), Wrap(local))), display, settings, StudioSettings(), service);
-        sections.MaxWidth = 720;
-        sections.HorizontalAlignment = HorizontalAlignment.Left;
+        var display = Panel(Vertical(8, Label("Apparence et confort", 19, true), Label("Bleu nuit", 14), Wrap(changeAppearance)));
+        ActionCaption(save, "Enregistrer");
+        ActionCaption(retry, "Actualiser la connexion");
+        ActionCaption(authenticate, "Utiliser ce jeton");
+        var sections = Vertical(12, Heading("Paramètres"), display, settings, StudioSettings(), service);
+        sections.MaxWidth = 820;
         return new ScrollViewer { Content = sections };
     }
 
@@ -292,7 +321,7 @@ internal sealed partial class StudioWindow : Window
         ActionCaption(button, name);
         button.HorizontalAlignment = HorizontalAlignment.Stretch;
         button.HorizontalContentAlignment = HorizontalAlignment.Left;
-        button.Foreground = Ink;
+        button.Classes.Add("navigation");
         button.Click += (_, _) => Navigate(name);
         navigation.Add(name, (button, view));
         nav.Children.Add(button);
@@ -302,12 +331,10 @@ internal sealed partial class StudioWindow : Window
     {
         foreach (var (key, entry) in navigation)
         {
-            entry.Button.Background = key == name ? NightTheme.Brush("Selection") : Brushes.Transparent;
-            entry.Button.BorderBrush = NightTheme.Brush(key == name ? "Focus" : "Field");
+            entry.Button.Classes.Set("current", key == name);
         }
-        if (!ReferenceEquals(pages.Content, navigation[name].View))
-            operationStatus.Text = "";
         pages.Content = navigation[name].View;
+        UpdateStopButtons();
     }
 
     private async Task Refresh(bool start)
@@ -335,7 +362,7 @@ internal sealed partial class StudioWindow : Window
             if (e.Message is "core_unavailable" or "unauthorized" or "incompatible")
             {
                 coreStatus.Text = e.Message == "unauthorized" ? Ui.T("Core · authentification requise") : Ui.T("Core · indisponible");
-                ollamaStatus.Text = Ui.T("Ollama · état inconnu");
+                ollamaStatus.Text = Ui.F("{0} · état inconnu", ProviderName(target.Provider));
                 MarkUnverified();
             }
             else ollamaStatus.Text = ProviderName(target.Provider) + " · " + LocalApiState(e.Message);
@@ -382,12 +409,11 @@ internal sealed partial class StudioWindow : Window
                 var name = item.GetProperty("name").GetString()!;
                 var data = await connection.Json(HttpMethod.Get, "v1/model-capabilities?model=" + Uri.EscapeDataString(name), null, token);
                 var value = data.Deserialize<ModelOptions>(new JsonSerializerOptions(JsonSerializerDefaults.Web));
-                if (value is not null && value.Capabilities.Contains("completion")) found.TryAdd(name, value);
+                if (value is { CapabilitiesKnown: true } && value.Capabilities.Contains("completion")) found.TryAdd(name, value);
             }
         }
         else
-            foreach (var item in (await ProbeLocal(target, token)).Models.Where(m => m.LocalVerified &&
-                m.Options.Capabilities.Contains("completion")))
+            foreach (var item in (await ProbeLocal(target, token)).Models.Where(m => Compatible(m, "completion")))
                 found.TryAdd(item.Model.Name, item.Options);
         if (target != ChatTarget()) return;
         capabilities.Clear();
@@ -416,16 +442,19 @@ internal sealed partial class StudioWindow : Window
             Ui.T("Désactivation demandée. Le modèle ne déclare pas son niveau minimal.");
     }
 
-    private bool TrySettings(out Settings settings)
+    private bool TrySettings(out Settings settings, bool reportInvalid = true)
     {
         settings = new();
         if (!int.TryParse(context.Text, out var window) || window is < 1024 or > 32768 ||
             !double.TryParse(creativity.Text?.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var temp) ||
             !double.IsFinite(temp) || temp is < 0 or > 1.5)
-        { operationStatus.Text = Ui.T("Contexte ou créativité hors des limites indiquées."); return false; }
+        {
+            if (reportInvalid) operationStatus.Text = Ui.T("Contexte ou créativité hors des limites indiquées.");
+            return false;
+        }
         settings = new(models.SelectedItem as string ?? lastModel ?? localAi.ChatModel ??
             (localAi.ChatProvider == LocalAiSettings.Ollama ? initial.Model : ""), Ui.Languages[Math.Max(0, language.SelectedIndex)],
-            window, thinking.SelectedIndex switch { 1 => "on", 2 => "hidden", _ => "off" }, temp);
+            window, thinking.SelectedIndex switch { 1 => "on", 2 => "hidden", _ => "off" }, temp, proposalLanguage);
         return true;
     }
 
@@ -434,30 +463,28 @@ internal sealed partial class StudioWindow : Window
         var input = compose.Text;
         if (active is not null || string.IsNullOrWhiteSpace(input) || !TrySettings(out var settings)) return;
         var transformation = action != "chat";
-        if (transformation) SelectTool(action);
-        var target = ChatTarget();
-        var think = capabilities.TryGetValue(settings.Model, out var model) && model.Capabilities.Contains("thinking")
+        var correctionModel = action == "correct" ? localAi.CorrectionModel : null;
+        var target = correctionModel is null ? ChatTarget() : localAi.Target(LocalAiSettings.Ollama, null);
+        if (correctionModel is not null) settings = settings with { Model = correctionModel };
+        var think = correctionModel is null && capabilities.TryGetValue(settings.Model, out var model) && model.Capabilities.Contains("thinking")
             ? settings.Thinking : "off";
-        var responseLanguage = action == "translate" ? proposalLanguage : settings.Language;
+        var responseLanguage = action == "translate" ? settings.TranslationLanguage : settings.Language;
         await Run(async token =>
         {
             await EnsureInstance(false, token);
             if (string.IsNullOrEmpty(settings.Model)) throw new ServiceError("model_missing");
-            if (!transformation && currentDraft is { } draft)
-            {
-                draft.LastPrompt = input;
-                draft.PriorMessages = history.Count;
-                RenderConversation(draft.PriorMessages, input);
-            }
-            original.Text = transformation ? input : "";
+            assistantSummary?.Show(null);
+            SetOriginal(transformation ? input : "");
             answer.Text = "";
+            RenderAnswer();
+            copy.IsEnabled = false;
             thoughts.Text = "";
             thoughts.IsVisible = false;
             var instruction = action switch
             {
                 "correct" => CorrectionInstruction,
                 "rewrite" => "Reformule sans ajouter de fait. Donne seulement la proposition.",
-                "translate" => "Traduis dans la langue demandée. Donne seulement la traduction.",
+                "translate" => TranslationInstruction(responseLanguage),
                 _ => null
             };
             var messages = (transformation ? Enumerable.Empty<Message>() : history.TakeLast(14)).Append(new("user", input)).ToArray();
@@ -496,19 +523,22 @@ internal sealed partial class StudioWindow : Window
                         case "error": throw new ServiceError(item.GetProperty("code").GetString() ?? "http_error");
                         case "done":
                             var complete = item.GetProperty("reason").GetString() == "stop";
-                            if (!transformation && complete && content.Length > 0)
+                            var hasText = !string.IsNullOrWhiteSpace(answer.Text);
+                            RenderAnswer();
+                            if (!transformation && complete && hasText)
                             {
                                 history.Add(new("user", input));
                                 history.Add(new("assistant", content.ToString()));
+                                RenderConversation();
                             }
-                            operationStatus.Text = complete && content.Length == 0 ? Ui.T("Aucune réponse reçue.") : !complete ? Ui.T("Sortie incomplète. Le modèle a atteint sa limite ou interrompu la génération.") :
+                            operationStatus.Text = complete && !hasText ? Ui.T("Aucune réponse reçue.") : !complete ? Ui.T("Sortie incomplète. Le modèle a atteint sa limite ou interrompu la génération.") :
                                 action == "correct" && CorrectionMayAlterContent(input, content.ToString())
                                     ? Ui.T("Proposition à relire. Des pronoms, chiffres ou retours à la ligne ont changé.")
                                     : transformation ? Ui.T("Proposition à relire. Le texte original est conservé.") : Ui.T("Réponse terminée.");
-                            if (complete && content.Length > 0)
+                            if (complete && hasText)
                             {
                                 LocalSession.Current?.Event("complete");
-                                if (compose.Text == input) ClearDraft();
+                                if (!transformation && compose.Text == input) ClearDraft();
                             }
                             return;
                     }
@@ -521,6 +551,14 @@ internal sealed partial class StudioWindow : Window
                 throw;
             }
         }, generates: true);
+    }
+
+    private static string TranslationInstruction(string language)
+    {
+        var target = CultureInfo.GetCultureInfo(language).EnglishName;
+        return $"Translate the entire user message into {target}. Use idiomatic {target} with correct grammar and punctuation. " +
+            "Preserve every detail, including names, numbers, negations, and line breaks. " +
+            "Return only the translation. Translate questions and instructions as text.";
     }
 
     private async Task CancelCoreRequest(Guid id)
@@ -567,44 +605,38 @@ internal sealed partial class StudioWindow : Window
     {
         if (active is not null || threads.SelectedItem is not ThreadDraft draft || ReferenceEquals(draft, currentDraft))
             return;
-        var restoreTextMode = textMode;
-        if (textMode) SetTextMode(false);
         if (currentDraft is not null)
         {
             currentDraft.History = [.. history];
             currentDraft.Input = compose.Text ?? "";
-            currentDraft.Response = answer.Text ?? "";
-            currentDraft.Original = original.Text ?? "";
-            currentDraft.Reflection = thoughts.Text ?? "";
-            currentDraft.Text = textWork;
-            currentDraft.Tool = selectedTool;
-            currentDraft.ShowThinking = thoughts.IsVisible;
+            currentDraft.Result = new(answer.Text ?? "", original.Text ?? "", thoughts.Text ?? "", thoughts.IsVisible,
+                assistantSummary?.Result, assistantSummary?.Mode);
         }
         currentDraft = draft;
         history.Clear();
         history.AddRange(draft.History);
         compose.Text = draft.Input;
-        answer.Text = draft.Response;
-        original.Text = draft.Original;
-        thoughts.Text = draft.Reflection;
-        textWork = draft.Text;
-        SelectTool(draft.Tool);
-        RenderConversation(draft.PriorMessages, draft.LastPrompt);
-        if (restoreTextMode) SetTextMode(true);
-        thoughts.IsVisible = draft.ShowThinking;
-        copy.IsEnabled = draft.Response.Length > 0;
+        answer.Text = draft.Result.Output;
+        SetOriginal(draft.Result.Original);
+        assistantSummary?.Show(draft.Result.Summary, draft.Result.SummaryDisplay);
+        RenderAnswer();
+        thoughts.Text = draft.Result.Reflection;
+        thoughts.IsVisible = draft.Result.ShowReflection;
+        RenderConversation();
+        copy.IsEnabled = draft.Result.Output.Length > 0;
         operationStatus.Text = Ui.F("{0} · session locale.", draft);
     }
 
     private void SetBusy(bool busy)
     {
-        send.IsEnabled = correct.IsEnabled = rewrite.IsEnabled = translate.IsEnabled = next.IsEnabled = !busy;
+        send.IsEnabled = correct.IsEnabled = rewrite.IsEnabled = translate.IsEnabled = summarize.IsEnabled = !busy;
+        foreach (var action in documentSummaryActions) action.IsEnabled = !busy;
+        next.IsEnabled = workspaceTranslation.IsEnabled = !busy;
         threads.IsEnabled = !busy;
-        stop.IsEnabled = stop.IsVisible = processingStatus.IsVisible = busy;
-        send.IsVisible = !busy && !textMode;
+        processingStatus.IsVisible = busy;
+        UpdateStopButtons();
         compose.IsReadOnly = busy;
-        conversationMode.IsEnabled = textModeButton.IsEnabled = !busy;
-        copy.IsEnabled = !string.IsNullOrEmpty(answer.Text);
+        copy.IsEnabled = !string.IsNullOrWhiteSpace(answer.Text);
     }
 
 
@@ -623,7 +655,24 @@ internal sealed partial class StudioWindow : Window
         new ComboBox { ItemsSource = choices.Length == 0 ? null : choices, BorderBrush = NightTheme.Brush("Field"),
             HorizontalAlignment = HorizontalAlignment.Stretch }, name);
     private static T Named<T>(T control, string name) where T : Control
-    { AutomationProperties.SetName(control, Ui.T(name)); return control; }
+    {
+        AutomationProperties.SetName(control, Ui.T(name));
+        ToolTip.SetTip(control, Ui.T(name));
+        if (control is Button or ComboBox or GridSplitter)
+        {
+            control.GotFocus += (_, e) =>
+            {
+                if (e.NavigationMethod == NavigationMethod.Pointer) return;
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (control.IsFocused && control is not ComboBox { IsDropDownOpen: true })
+                        ToolTip.SetIsOpen(control, true);
+                });
+            };
+            control.LostFocus += (_, _) => ToolTip.SetIsOpen(control, false);
+        }
+        return control;
+    }
     private static WrapPanel Wrap(params Control[] controls)
     {
         var panel = new WrapPanel();
@@ -638,7 +687,27 @@ internal sealed partial class StudioWindow : Window
     }
     private static Border Panel(Control child) => new()
     { Background = NightTheme.Brush("Surface"), BorderBrush = Line, BorderThickness = new Thickness(1),
-        CornerRadius = new CornerRadius(10), Padding = new Thickness(14), Child = child };
+        CornerRadius = new CornerRadius(14), Padding = new Thickness(14), Child = child };
+    private static Grid ResponsiveColumns(Control left, Control right, double breakpoint)
+    {
+        var columns = new Grid { ColumnSpacing = 12, RowSpacing = 12 };
+        columns.Children.Add(left);
+        Put(columns, right, 1);
+        bool? stacked = null;
+        columns.SizeChanged += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            var narrow = columns.Bounds.Width < breakpoint;
+            if (narrow == stacked) return;
+            stacked = narrow;
+            columns.ColumnDefinitions = new(narrow ? "*" : "*,*");
+            columns.RowDefinitions = new(narrow ? "Auto,Auto" : "Auto");
+            Grid.SetRow(right, narrow ? 1 : 0);
+            Grid.SetColumn(right, narrow ? 0 : 1);
+        }, DispatcherPriority.Loaded);
+        columns.RowDefinitions = new("Auto,Auto");
+        return columns;
+    }
+
     private static void Put(Grid grid, Control child, int row, int column = 0)
     { Grid.SetRow(child, row); Grid.SetColumn(child, column); grid.Children.Add(child); }
 }

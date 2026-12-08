@@ -14,12 +14,10 @@ internal sealed partial class StudioWindow
     private PcTrial? lastPcTrial;
     private readonly List<Avalonia.Media.RotateTransform> trialRobots = [];
 
-    private Button PcAdviceButton(Window owner, Func<PcSelection> selection, Control selector, bool followAppearance = false)
+    private Button PcAdviceButton(Window owner, Func<PcSelection> selection, Control selector)
     {
         var button = Action(PcAdviceTitle);
-        var caption = ActionCaption(button, PcAdviceTitle);
-        if (followAppearance) toolCaptions.Add(caption);
-        else caption.IsVisible = appearance.ActionLabels;
+        ActionCaption(button, PcAdviceTitle);
         button.Click += async (_, _) => await ShowPcAdvice(owner, selection(), selector);
         return button;
     }

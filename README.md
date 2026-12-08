@@ -30,6 +30,8 @@ python -B .\tests\local-ai.py --studio-cancel
 
 Pour rejouer la recette réelle de la fiche avec Ollama en service et les modèles `qwen2.5:1.5b` et `qwen3-embedding:0.6b` déjà installés, exécuter `powershell.exe -NoProfile -File .\tests\studio-local-ai.ps1 -PcAdvice -SharedCore` dans une session Windows interactive.
 
+La qualification de la synthèse couvre les modes rédigé, mixte et extractif, ainsi que l’indication d’un résultat incomplet. Les rapports et les preuves sur corpus fictif sont consultables dans le dépôt. [Qualifications de Studio](docs/qualification/README.md) · [Comparaison sur le HP OMEN](docs/test-hp-omen.md)
+
 ## Licence et crédits
 
 Offert par **Le Sire De Grave**. Créé avec l’aide de l’IA · ChatGPT.

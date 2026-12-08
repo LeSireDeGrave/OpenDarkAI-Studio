@@ -2,7 +2,10 @@
 using Odai;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Layout;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace Studio;
 
@@ -25,7 +28,8 @@ internal sealed partial class StudioWindow
     private sealed record Source(string Document, string Title, int Start, int Length, string Text, string Version,
         string? CitationId, string? Sha256)
     {
-        public override string ToString() => Ui.F("{0} · {1} · position {2}, {3} caractères", Title, Version, Start, Length);
+        public override string ToString() => Title + " · " +
+            (Text.Length > 90 ? Text[..Summary.Prefix(Text, 90, int.MaxValue)] + "…" : Text);
     }
 
     private sealed record DocumentItem(SessionDocument Document, string State)
@@ -50,7 +54,9 @@ internal sealed partial class StudioWindow
     private readonly TextBlock documentStatus = Label("Index temporaire. Les textes collés restent dans cette fenêtre.", 13, false, Muted),
         sourceStatus = Label("Sélectionnez un résultat pour ouvrir le passage.", 13, false, Muted);
     private readonly TextBlock documentFeedback = Label("", 14);
+    private readonly List<Button> documentSummaryActions = [];
     private bool indexVerified, updatingDocumentList;
+    private SessionDocument? extractSource;
 
     private Control Documents()
     {
@@ -73,12 +79,40 @@ internal sealed partial class StudioWindow
         var open = Action("Ouvrir un texte");
         var reindex = Action("Réindexer");
         var remove = Action("Retirer de l’index");
-        var summarize = Action("Synthèse");
-        summarize.Click += async (_, _) =>
+        var summarize = Action("Synthèse", true);
+        var summarizeSelection = Action("Synthétiser la sélection");
+        var exact = Action("Extraits exacts");
+        var exactSelection = Action("Extraire de la sélection");
+        documentSummaryActions.AddRange([summarize, summarizeSelection, exact, exactSelection]);
+
+        var output = Multi("Résultat de synthèse", "", true);
+        output.Height = 205;
+        readingControls.Add(output);
+        var summaryTitle = Label("Résumé rédigé", 19, true);
+        var summaryCopy = Action("Copier");
+        ActionCaption(summaryCopy, "Copier");
+        var header = new Grid { ColumnDefinitions = new("*,Auto"), ColumnSpacing = 8 };
+        header.Children.Add(summaryTitle);
+        Put(header, summaryCopy, 0, 1);
+        var summary = new SummaryPresentation(this, (text, title) =>
         {
-            if (docItems.SelectedItem is DocumentItem selected)
-                await ShowSummary(selected.Document.Title, selected.Document.Text);
-            else documentFeedback.Text = Ui.T("Sélectionnez d’abord un document.");
+            output.Text = text;
+            summaryTitle.Text = title;
+            summaryCopy.IsEnabled = text.Length > 0;
+        });
+        var summaryCard = Panel(Vertical(8, header, summary.Header, output, summary.Sources));
+        summaryCard.IsVisible = false;
+        summaryCopy.Click += async (_, _) =>
+        {
+            if (Clipboard is not { } clipboard || string.IsNullOrEmpty(output.Text)) return;
+            try { await clipboard.SetTextAsync(output.Text); operationStatus.Text = Ui.T("Réponse copiée."); }
+            catch (Exception) { operationStatus.Text = Ui.T("Presse-papiers indisponible."); }
+        };
+        summarize.Click += async (_, _) => await Summarize(DraftTitle(), documentInput.Text ?? "", ShowResult);
+        summarizeSelection.Click += async (_, _) =>
+        {
+            if (SelectedDocument() is { } selected)
+                await Summarize(selected.Title, selected.Text, ShowResult);
         };
         documentInput.MinHeight = 100;
         documentInput.MaxHeight = 190;
@@ -88,13 +122,15 @@ internal sealed partial class StudioWindow
             Content = Vertical(4, Label("Exemple : contrat, statut, signé. La valeur doit apparaître une seule fois dans le texte."),
                 docSubject, docField, docValue)
         };
-        var list = Vertical(7, Label("Documents de session", 19, true), documentStatus, docItems,
-            Wrap(reindex, remove, summarize),
-            new Expander { Header = Ui.T("Préparer un document"), IsExpanded = true,
-                Content = Vertical(6, documentTitle, documentInput, Wrap(open, add), anchor) });
+        documentTitle.PlaceholderText = Ui.T("Titre pour la recherche documentaire");
+        var preparation = Named(new Expander { Header = Label("Coller ou modifier un texte"), IsExpanded = true,
+            Content = Vertical(8, documentInput, Wrap(summarize, exact), documentTitle, Wrap(add), anchor) }, "Coller ou modifier un texte");
+        var list = Panel(Vertical(9, Label("Documents de session", 19, true), documentStatus,
+            Wrap(open), preparation, docItems, Wrap(summarizeSelection, exactSelection),
+            new Expander { Header = Label("Gérer l’index"), Content = Wrap(reindex, remove) }));
 
         add.Click += async (_, _) => await AddDocument();
-        open.Click += async (_, _) => await OpenTextFile();
+        open.Click += async (_, _) => { await OpenTextFile(); if (documentInput.Text?.Length > 0) preparation.IsExpanded = true; };
         reindex.Click += async (_, _) =>
         {
             if (docItems.SelectedItem is not DocumentItem selected) return;
@@ -120,47 +156,73 @@ internal sealed partial class StudioWindow
             }, feedback: documentFeedback);
         };
         var search = Action("Rechercher", true);
-        var exact = Action("Extraits exacts");
         var grounded = Action("Réponse à partir des documents");
+        foreach (var (button, caption) in new[] { (open, "Ouvrir un texte"), (add, "Ajouter à l’index"),
+                     (reindex, "Réindexer"), (remove, "Retirer de l’index"), (summarize, "Synthèse"),
+                     (summarizeSelection, "Synthétiser la sélection"), (exactSelection, "Extraire de la sélection"),
+                     (search, "Rechercher"), (exact, "Extraits exacts"), (grounded, "Réponse à partir des documents") })
+            ActionCaption(button, caption);
         search.Click += async (_, _) => await Search(false);
         grounded.Click += async (_, _) => await Search(true);
-        exact.Click += async (_, _) =>
+        sourceText.Height = 205;
+        var source = Panel(Vertical(8, Label("Passage dans le texte source", 19, true), sourceStatus, sourceText));
+        var results = Panel(Vertical(8, Label("Recherche et passages", 19, true), query,
+            Wrap(search, grounded),
+            new Expander { Header = Label("Chercher un champ ancré"), Content = Vertical(4, querySubject, queryField) },
+            citationList));
+        exact.Click += async (_, _) => await ExtractDocument(DraftTitle(), documentInput.Text ?? "");
+        exactSelection.Click += async (_, _) =>
         {
-            if (docItems.SelectedItem is not DocumentItem selected)
-            { documentFeedback.Text = Ui.T("Sélectionnez d’abord un document."); return; }
+            if (SelectedDocument() is { } selected)
+                await ExtractDocument(selected.Title, selected.Text, selected);
+        };
+        return new ScrollViewer { Content = Vertical(12, Heading("Documents"), documentFeedback,
+            ResponsiveColumns(list, Vertical(12, summaryCard, source, results), 720)) };
+
+        void ShowResult(SummaryResult result)
+        {
+            summary.Show(result);
+            summaryCard.IsVisible = true;
+            if (summaryCard.IsAttachedToVisualTree())
+                Dispatcher.UIThread.Post(() => summaryCard.BringIntoView(), DispatcherPriority.Loaded);
+        }
+
+        string DraftTitle() => string.IsNullOrWhiteSpace(documentTitle.Text) ? Ui.T("Texte du document") : documentTitle.Text.Trim();
+
+        SessionDocument? SelectedDocument()
+        {
+            if (docItems.SelectedItem is DocumentItem selected) return selected.Document;
+            documentFeedback.Text = Ui.T("Sélectionnez un document dans la liste de session.");
+            return null;
+        }
+
+        async Task ExtractDocument(string title, string text, SessionDocument? selected = null)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                operationStatus.Text = Ui.T("Collez ou ouvrez le texte à traiter.");
+                return;
+            }
+            if (text.Length > 30_000)
+            {
+                operationStatus.Text = Ui.T("Le texte dépasse 30 000 caractères.");
+                return;
+            }
+            var snapshot = selected ?? new SessionDocument(Guid.NewGuid().ToString("N"), title, text, null, null, null);
             await Run(async token =>
             {
                 await EnsureInstance(false, token);
-                var result = await connection.Json(HttpMethod.Post, "v1/extract", new { text = selected.Document.Text, sentences = 5 }, token);
+                var result = await connection.Json(HttpMethod.Post, "v1/extract", new { text, sentences = 5 }, token);
                 ClearCitations();
+                if (selected is null) extractSource = snapshot;
                 foreach (var item in result.GetProperty("excerpts").EnumerateArray())
-                    citationItems.Add(new Source(selected.Document.Id, selected.Document.Title, item.GetProperty("start").GetInt32(),
+                    citationItems.Add(new Source(snapshot.Id, snapshot.Title, item.GetProperty("start").GetInt32(),
                         item.GetProperty("length").GetInt32(), item.GetProperty("text").GetString()!, "session", null, null));
                 documentFeedback.Text = Ui.F("{0} extrait(s) exact(s).", citationItems.Count);
+                if (results.IsAttachedToVisualTree())
+                    Dispatcher.UIThread.Post(() => results.BringIntoView(), DispatcherPriority.Loaded);
             }, feedback: documentFeedback);
-        };
-
-        sourceText.MinHeight = 124;
-        sourceText.MaxHeight = 240;
-        var right = Vertical(7, Label("Passage dans le texte source", 19, true), sourceText, sourceStatus,
-            Label("Recherche et passages", 19, true), query, Wrap(search, exact, grounded), citationList,
-            new Expander { Header = Ui.T("Chercher un champ ancré"), Content = Vertical(4, querySubject, queryField) });
-        var columns = new Grid { ColumnDefinitions = new("*,*"), RowDefinitions = new("Auto,Auto") };
-        list.Margin = new Thickness(0, 0, 14, 0);
-        columns.Children.Add(list);
-        Put(columns, right, 0, 1);
-        var stacked = false;
-        columns.SizeChanged += (_, _) =>
-        {
-            var narrow = columns.Bounds.Width < 680;
-            if (narrow == stacked) return;
-            stacked = narrow;
-            columns.ColumnDefinitions = new ColumnDefinitions(narrow ? "*" : "*,*");
-            Grid.SetRow(right, narrow ? 1 : 0);
-            Grid.SetColumn(right, narrow ? 0 : 1);
-            list.Margin = narrow ? new Thickness(0, 0, 0, 12) : new Thickness(0, 0, 14, 0);
-        };
-        return new ScrollViewer { Content = Vertical(10, Heading("Documents"), documentFeedback, columns) };
+        }
     }
 
     private async Task OpenTextFile()
@@ -182,7 +244,7 @@ internal sealed partial class StudioWindow
             if (count > 30_000) { documentFeedback.Text = Ui.T("Le texte dépasse 30 000 caractères."); return; }
             documentTitle.Text = Path.GetFileNameWithoutExtension(files[0].Name);
             documentInput.Text = new string(buffer, 0, count);
-            documentFeedback.Text = Ui.T("Texte chargé dans la zone de préparation. Ajoutez-le à l’index pour le rechercher.");
+            operationStatus.Text = Ui.T("Document ouvert. Vous pouvez le synthétiser directement.");
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.DecoderFallbackException)
         { documentFeedback.Text = Ui.T("Impossible de lire ce fichier texte."); }
@@ -273,7 +335,8 @@ internal sealed partial class StudioWindow
 
     private async Task ShowSource(Source entry)
     {
-        var doc = documents.FirstOrDefault(d => d.Id == entry.Document);
+        var doc = documents.FirstOrDefault(d => d.Id == entry.Document) ??
+            (extractSource?.Id == entry.Document ? extractSource : null);
         if (doc is null || entry.Start < 0 || entry.Length < 0 || entry.Start > doc.Text.Length - entry.Length ||
             !doc.Text.AsSpan(entry.Start, entry.Length).SequenceEqual(entry.Text))
         { sourceStatus.Text = Ui.T("Le passage ne correspond plus à la source conservée."); return; }
@@ -281,7 +344,7 @@ internal sealed partial class StudioWindow
         sourceText.SelectionStart = entry.Start;
         sourceText.SelectionEnd = entry.Start + entry.Length;
         sourceText.Focus();
-        sourceStatus.Text = Ui.F("{0} · version {1} · position {2}, longueur {3} (UTF-16).", entry.Title, entry.Version, entry.Start, entry.Length);
+        sourceStatus.Text = Ui.F("Source · {0}", entry.Title);
         if (entry.CitationId is null) return;
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
         limit.CancelAfter(TimeSpan.FromSeconds(4));
@@ -307,6 +370,7 @@ internal sealed partial class StudioWindow
     private void ClearCitations()
     {
         citationItems.Clear();
+        extractSource = null;
         sourceText.Text = "";
         sourceStatus.Text = Ui.T("Sélectionnez un résultat pour ouvrir le passage.");
     }

@@ -1,0 +1,31 @@
+using System.Text.Json;
+using Studio;
+
+internal sealed class HeadlessSummary(Core connection)
+{
+    private Task EnsureInstance(bool restart, CancellationToken token) => connection.Ensure(token);
+    private static string ProviderName(string provider) => provider;
+
+    private async Task CancelCoreRequest(Guid id)
+    {
+        using var limit = new CancellationTokenSource(1500);
+        try { using var reply = await connection.Send(HttpMethod.Delete, $"v1/requests/{id}", null, null, limit.Token); }
+        catch (Exception error) when (error is ServiceError or OperationCanceledException or ObjectDisposedException) { }
+    }
+
+    internal async Task<SummaryResult> Execute(string title, string snapshot, string model)
+    {
+        var token = CancellationToken.None;
+/* EXTRACTION */
+        try { return await WriteSummary(result, new(model), new(), token); }
+        catch (Exception error) when (error is ServiceError or IOException or JsonException or InvalidOperationException)
+        {
+            Audit.Failure(error.Message);
+            return result with { Notice = error.Message };
+        }
+    }
+
+/* PARAMETRES */
+/* RESULTAT */
+/* REDACTION */
+}

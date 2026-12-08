@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -11,8 +12,8 @@ namespace Studio;
 
 internal sealed partial class StudioWindow
 {
-    private sealed record WorkBuffer(string Input = "", string Output = "", string Original = "",
-        string Reflection = "", bool ShowReflection = false);
+    private sealed record WorkBuffer(string Output = "", string Original = "",
+        string Reflection = "", bool ShowReflection = false, SummaryResult? Summary = null, SummaryMode? SummaryDisplay = null);
 
     private readonly RotateTransform robotRotation = new();
     private readonly Stopwatch robotClock = new();
@@ -20,165 +21,191 @@ internal sealed partial class StudioWindow
     private readonly TextBlock processingStatus = Label("", 14, true);
     private int animatedRequests;
 
-    private readonly Button conversationMode = Action("Conversation"), textModeButton = Action("Travail sur un texte");
-    private readonly TextBlock workspaceTitle = Label("Conversation", 19, true);
     private readonly ComboBox workspaceTranslation = LanguageSelect("Langue cible de traduction");
     private readonly ComboBox settingsTranslation = LanguageSelect("Langue cible de traduction");
-    private readonly StackPanel translationTarget = Vertical(3, Label("Langue cible de traduction", 14));
     private readonly TextBox transcript = Multi("Fil de conversation", "", true);
-    private readonly Grid workspace = new();
-    private readonly Grid editor = new() { RowDefinitions = new("Auto,*,Auto,Auto") };
-    private readonly Grid result = new() { RowDefinitions = new("Auto,*,Auto") };
-    private readonly Grid responseContent = new() { RowDefinitions = new("Auto,*") };
-    private readonly ContentControl snapshot = new();
-    private readonly ContentControl previous = new();
+    private readonly Expander snapshot = HistoryPanel("Texte original");
+    private readonly Button previous = Action("Fil de conversation");
+    private readonly TextBlock responseTitle = Label("Réponse", 18, true);
+    private readonly ScrollViewer formattedAnswer = new() { IsVisible = false };
+    private readonly Button summarize = Action("Synthèse");
+    private readonly Button pageStop = Action("Arrêter");
     private readonly List<TextBlock> toolCaptions = [];
-    private readonly WrapPanel tools = new();
-    private WorkBuffer conversationWork = new(), textWork = new();
-    private bool textMode, positionedForText = true, positionedSideBySide;
-    private string selectedTool = "correct";
+    private SummaryPresentation? assistantSummary;
 
     private Control Assistant()
     {
-        ActionCaption(conversationMode, "Conversation");
-        ActionCaption(textModeButton, "Travail sur un texte");
-        conversationMode.Click += (_, _) => SetTextMode(false);
-        textModeButton.Click += (_, _) => SetTextMode(true);
-
-        var summarize = Action("Synthèse");
-        summarize.Click += async (_, _) => await ShowSummary(Ui.T("Texte saisi"), compose.Text ?? "");
-        foreach (var (button, caption) in new[] { (correct, "Corriger"), (rewrite, "Reformuler"),
+        var summary = new SummaryPresentation(this, (text, title) =>
+        {
+            answer.Text = text;
+            responseTitle.Text = title;
+            copy.IsEnabled = text.Length > 0;
+        });
+        assistantSummary = summary;
+        summarize.Click += async (_, _) => await Summarize(Ui.T("Texte saisi"), compose.Text ?? "", result =>
+        {
+            SetOriginal(result.Source);
+            thoughts.Text = "";
+            thoughts.IsVisible = false;
+            summary.Show(result);
+            RenderAnswer();
+        });
+        foreach (var (button, caption) in new[] { (send, "Envoyer"), (correct, "Corriger"), (rewrite, "Reformuler"),
                      (translate, "Traduire"), (summarize, "Synthèse") })
             toolCaptions.Add(ActionCaption(button, caption));
-        tools.Children.Add(Wrap(correct, rewrite, translate, summarize));
         workspaceTranslation.SelectedIndex = LanguageIndex(proposalLanguage);
         workspaceTranslation.SelectionChanged += (_, _) =>
             UpdateTranslationLanguage(Ui.Languages[Math.Max(0, workspaceTranslation.SelectedIndex)]);
-        workspaceTranslation.MaxWidth = 250;
-        workspaceTranslation.HorizontalAlignment = HorizontalAlignment.Left;
-        translationTarget.Children.Add(workspaceTranslation);
+        workspaceTranslation.MinWidth = 100;
+        workspaceTranslation.MaxWidth = 160;
+        workspaceTranslation.VerticalAlignment = VerticalAlignment.Center;
+        ToolTip.SetTip(workspaceTranslation, Ui.T("Langue cible de traduction"));
+        var tools = Wrap(send, correct, rewrite, Horizontal(translate, workspaceTranslation), summarize);
 
-        var inputTitle = Label("Votre demande", 16, true);
-        inputTitle.MinHeight = 44;
-        editor.Children.Add(inputTitle);
-        Put(editor, compose, 1);
-        Put(editor, Wrap(send), 2);
+        var pcAdvice = PcAdviceButton(this, () => PcSettings(ChatTarget(), models.SelectedItem as string, false), models);
+        models.MinWidth = 150;
+        models.MaxWidth = 290;
+        models.PlaceholderText = Ui.T("Modèle conversationnel");
+        models.VerticalAlignment = pcAdvice.VerticalAlignment = VerticalAlignment.Center;
+        var editor = new Grid { RowDefinitions = new("Auto,*,Auto,Auto"), RowSpacing = 9 };
+        editor.Children.Add(Horizontal(ActionGlyph("Reformuler", Muted, 17), Label("Votre demande", 18, true)));
+        var input = new Border { Background = Canvas, CornerRadius = new CornerRadius(8), Child = compose };
+        Put(editor, input, 1);
+        snapshot.Content = original;
+        snapshot.IsVisible = false;
+        Put(editor, snapshot, 2);
+        Put(editor, tools, 3);
 
-        var responseTitle = Label("Réponse", 16, true);
-        result.Children.Add(Wrap(responseTitle, copy));
-        responseContent.Children.Add(previous);
-        Put(responseContent, answer, 1);
-        Put(result, responseContent, 1);
-        snapshot.Content = Vertical(4, Label("Texte original", 14, true), original);
-        Put(editor, snapshot, 3);
-        Put(result, thoughts, 2);
+        var responseHeader = new Grid { ColumnDefinitions = new("*,Auto") };
+        responseHeader.Children.Add(Horizontal(AiRobot(20), responseTitle));
+        Put(responseHeader, copy, 0, 1);
+        ActionCaption(copy, "Copier");
+        var result = new Grid { RowDefinitions = new("Auto,*,Auto"), RowSpacing = 8 };
+        result.Children.Add(Vertical(6, responseHeader, summary.Header));
+        Put(result, new Grid { Children = { answer, formattedAnswer } }, 1);
+        var reflection = HistoryPanel("Réflexion du modèle");
+        reflection.Content = thoughts;
+        reflection.Bind(IsVisibleProperty, thoughts.GetObservable(IsVisibleProperty));
+        Put(result, Vertical(6, reflection, summary.Sources), 2);
 
-        original.TextChanged += (_, _) => UpdateSnapshot();
-        var pcAdvice = PcAdviceButton(this, () => PcSettings(ChatTarget(), models.SelectedItem as string, false), models, followAppearance: true);
-        var setup = Vertical(7, Heading("Assistant"),
-            Wrap(conversationMode, textModeButton, threads, next),
-            Wrap(Vertical(3, Label("Modèle conversationnel", 14), Wrap(models, pcAdvice)), modelNote),
-            workspaceTitle, Wrap(tools, translationTarget));
-        models.MaxWidth = 460;
-        models.HorizontalAlignment = HorizontalAlignment.Left;
-        var grid = new Grid { RowDefinitions = new("Auto,*"), MaxWidth = 1050 };
-        grid.Children.Add(setup);
-        Put(grid, workspace, 1);
-        workspace.Children.Add(editor);
-        workspace.Children.Add(result);
-        workspace.SizeChanged += (_, _) => PositionWorkspace();
-        workspaceTitle.PropertyChanged += (_, _) =>
+        var inputPanel = Panel(editor);
+        var responsePanel = Panel(result);
+        var grip = Named(new GridSplitter
         {
-            inputTitle.Text = Ui.T(textMode ? "Votre texte" : "Votre demande");
-            responseTitle.Text = Ui.T(textMode ? "Proposition" : "Réponse");
-        };
-        UpdateWorkspace();
-        return new ScrollViewer { Content = grid };
-    }
+            Width = 12, Focusable = true, ResizeDirection = GridResizeDirection.Columns,
+            ResizeBehavior = GridResizeBehavior.PreviousAndNext,
+            HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch
+        }, "Ajuster la largeur des panneaux");
+        grip.Classes.Add("workspace-splitter");
+        var workspace = new Grid { ColumnDefinitions = new("*,12,*"), RowDefinitions = new("*,0") };
+        var divider = new Border { Width = 2, Height = 30, Background = Line, CornerRadius = new CornerRadius(1),
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
+        workspace.Children.Add(inputPanel);
+        Put(workspace, grip, 0, 1);
+        Put(workspace, divider, 0, 1);
+        Put(workspace, responsePanel, 0, 2);
+        ToolTip.SetTip(copy, Ui.T("Copier la réponse"));
 
-    private void PositionWorkspace()
-    {
-        var compare = textMode && workspace.Bounds.Width >= 670;
-        var columns = compare ? "*,*" : "*";
-        var rows = compare ? "*" : textMode ? "Auto,*" : "*,Auto";
-        if (positionedForText != textMode || positionedSideBySide != compare)
+        ActionCaption(next, "Nouvelle conversation");
+        var conversations = Wrap(threads, next);
+        conversations.HorizontalAlignment = HorizontalAlignment.Right;
+        threads.VerticalAlignment = VerticalAlignment.Center;
+        var header = new Grid { ColumnSpacing = 8, RowSpacing = 3 };
+        header.Children.Add(Heading("Assistant"));
+        header.Children.Add(conversations);
+        var modelBar = Vertical(2, Wrap(models, pcAdvice), modelNote);
+        ActionCaption(previous, "Fil de conversation");
+        previous.IsVisible = false;
+        previous.HorizontalAlignment = HorizontalAlignment.Left;
+        previous.Click += async (_, _) => await ShowDetail(this, "Fil de conversation", transcript.Text ?? "");
+        var layout = new Grid { RowDefinitions = new("Auto,Auto,*,Auto"), RowSpacing = 8 };
+        layout.Children.Add(header);
+        Put(layout, modelBar, 1);
+        Put(layout, workspace, 2);
+        Put(layout, previous, 3);
+        var scroll = new ScrollViewer { Content = layout, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        bool? wasStacked = null;
+        bool? wasCompact = null;
+        var leftWidth = new GridLength(1, GridUnitType.Star);
+        var rightWidth = leftWidth;
+        scroll.SizeChanged += (_, _) => Dispatcher.UIThread.Post(ArrangeAssistant, DispatcherPriority.Loaded);
+        return scroll;
+
+        void ArrangeAssistant()
         {
-            workspace.ColumnDefinitions = new ColumnDefinitions(columns);
-            workspace.RowDefinitions = new RowDefinitions(rows);
-            positionedForText = textMode;
-            positionedSideBySide = compare;
+            var width = scroll.Bounds.Width;
+            var stacked = width < 690;
+            var compact = width < 560;
+            if (wasCompact != compact)
+            {
+                wasCompact = compact;
+                header.ColumnDefinitions = new(compact ? "*" : "*,Auto");
+                header.RowDefinitions = new(compact ? "Auto,Auto" : "Auto");
+                Grid.SetRow(conversations, compact ? 1 : 0);
+                Grid.SetColumn(conversations, compact ? 0 : 1);
+                conversations.HorizontalAlignment = compact ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+            }
+            if (wasStacked != stacked)
+            {
+                if (stacked && wasStacked.HasValue)
+                {
+                    leftWidth = workspace.ColumnDefinitions[0].Width;
+                    rightWidth = workspace.ColumnDefinitions[2].Width;
+                }
+                wasStacked = stacked;
+                workspace.RowSpacing = stacked ? 10 : 0;
+                workspace.RowDefinitions[0].Height = new GridLength(stacked ? 1.2 : 1, GridUnitType.Star);
+                workspace.RowDefinitions[1].Height = stacked ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+                workspace.ColumnDefinitions[0].MinWidth = workspace.ColumnDefinitions[2].MinWidth = stacked ? 0 : 275;
+                workspace.ColumnDefinitions[0].Width = stacked ? new GridLength(1, GridUnitType.Star) : leftWidth;
+                workspace.ColumnDefinitions[1].Width = new GridLength(stacked ? 0 : 12);
+                workspace.ColumnDefinitions[2].Width = stacked ? new GridLength(0) : rightWidth;
+                grip.IsVisible = divider.IsVisible = !stacked;
+                Grid.SetColumnSpan(inputPanel, stacked ? 3 : 1);
+                Grid.SetRow(responsePanel, stacked ? 1 : 0);
+                Grid.SetColumn(responsePanel, stacked ? 0 : 2);
+                Grid.SetColumnSpan(responsePanel, stacked ? 3 : 1);
+                workspace.InvalidateMeasure();
+            }
+            // Bound star rows even when the page itself needs to scroll.
+            var minimum = stacked ? (compact ? 850 : 710) : 480;
+            layout.Height = Math.Max(scroll.Bounds.Height, minimum);
         }
-        Grid.SetRow(editor, textMode ? 0 : 1);
-        Grid.SetRow(result, textMode && !compare ? 1 : 0);
-        Grid.SetColumn(result, compare ? 1 : 0);
-        editor.Margin = compare ? new Thickness(0, 0, 10, 0) : new Thickness(0, 6, 0, 0);
-        compose.MaxHeight = textMode ? 230 : 132;
-        compose.MinHeight = textMode ? 136 : 60;
     }
 
-    private void SetTextMode(bool value)
+    private static Expander HistoryPanel(string title) => Named(new Expander
     {
-        if (textMode == value) return;
-        var current = new WorkBuffer(compose.Text ?? "", answer.Text ?? "", original.Text ?? "",
-            thoughts.Text ?? "", thoughts.IsVisible);
-        if (textMode) textWork = current; else conversationWork = current;
-        textMode = value;
-        var saved = textMode ? textWork : conversationWork;
-        compose.Text = saved.Input;
-        answer.Text = saved.Output;
-        original.Text = saved.Original;
-        thoughts.Text = saved.Reflection;
-        thoughts.IsVisible = saved.ShowReflection;
-        copy.IsEnabled = saved.Output.Length > 0;
-        UpdateWorkspace();
+        Header = Label(title), HorizontalAlignment = HorizontalAlignment.Stretch,
+        HorizontalContentAlignment = HorizontalAlignment.Stretch, Background = Soft
+    }, title);
+
+    private void SetOriginal(string text)
+    {
+        original.Text = text;
+        responseTitle.Text = Ui.T(text.Length > 0 ? "Proposition" : "Réponse");
+        snapshot.IsExpanded = false;
+        snapshot.IsVisible = text.Length > 0;
+        ToolTip.SetTip(copy, Ui.T(snapshot.IsVisible ? "Copier la proposition" : "Copier la réponse"));
     }
 
-    private void UpdateWorkspace()
+    private void UpdateStopButtons()
     {
-        tools.IsVisible = textMode;
-        ToolTip.SetTip(copy, Ui.T(textMode ? "Copier la proposition" : "Copier la réponse"));
-        send.IsVisible = !textMode && active is null;
-        threads.IsVisible = next.IsVisible = !textMode;
-        conversationMode.Background = textMode ? Soft : NightTheme.Brush("Selection");
-        textModeButton.Background = textMode ? NightTheme.Brush("Selection") : Soft;
-        previous.IsVisible = !textMode;
-        answer.MinHeight = textMode ? 160 : 90;
-        answer.MaxHeight = textMode ? 380 : 230;
-        SelectTool(selectedTool);
-        UpdateSnapshot();
-        PositionWorkspace();
-    }
-
-    private void UpdateSnapshot() =>
-        snapshot.IsVisible = textMode && !string.IsNullOrEmpty(original.Text);
-
-    private void SelectTool(string action)
-    {
-        selectedTool = action;
-        workspaceTitle.Text = Ui.T(!textMode ? "Conversation" : action switch
-        { "rewrite" => "Reformuler", "translate" => "Traduire", _ => "Corriger" });
-        correct.Background = textMode && action == "correct" ? NightTheme.Brush("Selection") : Soft;
-        rewrite.Background = textMode && action == "rewrite" ? NightTheme.Brush("Selection") : Soft;
-        translate.Background = textMode && action == "translate" ? NightTheme.Brush("Selection") : Soft;
-        UpdateTranslationLanguage(proposalLanguage);
+        var request = active ?? localAiWork;
+        pageStop.IsEnabled = request is { IsCancellationRequested: false };
+        pageStop.IsVisible = request is not null;
     }
 
     private void UpdateTranslationLanguage(string languageId)
     {
         proposalLanguage = languageId;
         workspaceTranslation.SelectedIndex = settingsTranslation.SelectedIndex = LanguageIndex(languageId);
-        translationTarget.IsVisible = textMode;
     }
 
-    private void RenderConversation(int count, string? pending)
+    private void RenderConversation()
     {
-        var messages = history.Take(count);
-        if (pending is not null) messages = messages.Append(new Odai.Message("user", pending));
-        transcript.Text = string.Join("\n\n", messages.Select(message =>
+        transcript.Text = string.Join("\n\n", history.Select(message =>
             Ui.T(message.Role == "user" ? "Votre demande" : "Réponse") + "\n" + message.Content));
-        transcript.MaxHeight = 210;
-        previous.Content = count == 0 && pending is null ? null : transcript;
-        transcript.CaretIndex = transcript.Text.Length;
+        previous.IsVisible = history.Count > 0;
     }
 
     private static ComboBox LanguageSelect(string name) =>
@@ -187,10 +214,10 @@ internal sealed partial class StudioWindow
 
     private void CancelActive()
     {
-        if (active is not { IsCancellationRequested: false } request) return;
+        if ((active ?? localAiWork) is not { IsCancellationRequested: false } request) return;
         processingStatus.Text = Ui.T("Annulation en cours");
-        stop.IsEnabled = false;
         request.Cancel();
+        UpdateStopButtons();
     }
 
     private void ReportResponse()
@@ -229,6 +256,7 @@ internal sealed partial class StudioWindow
         robotTimer.Stop();
         robotClock.Reset();
         robotRotation.Angle = 0;
+        foreach (var rotation in trialRobots) rotation.Angle = 0;
     }
 
     private static bool SystemAnimationsEnabled() =>

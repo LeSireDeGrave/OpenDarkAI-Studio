@@ -43,23 +43,28 @@ internal sealed partial class StudioWindow
         "provider_start_failed" => "Le programme n’a pas pu démarrer.",
         "lm_cli_unverified" or "lm_enable_server" => "Dans LM Studio, ouvrez Developer et choisissez Start server, puis revérifiez.",
         "start_busy" => "Un autre Studio démarre déjà un fournisseur. Revérifiez après quelques instants.",
+        "ollama_running_for_folder" => "Ollama est déjà ouvert. Quittez-le depuis sa zone de notification, puis relancez-le avec le dossier choisi.",
+        "ollama_folder_missing" => "Le dossier choisi ne contient plus d’inventaire Ollama exploitable.",
         "cancelled" => "Traitement arrêté.",
         _ => new ServiceError(code).UserMessage
     });
 
-    private async Task<LocalProbe> StartLocal(LocalTarget target, string? path, Action starting, CancellationToken token)
+    private async Task<LocalProbe> StartLocal(LocalTarget target, string? path, Action starting, CancellationToken token,
+        string? modelsDirectory = null, bool requireNewServer = false)
     {
-        try { return await ProbeLocal(target, token); }
+        try { return await CheckExisting(); }
         catch (ServiceError e) when (e.Message == "provider_refused") { }
         if (path is null) throw new ServiceError("invalid_executable");
         var lease = LocalPrograms.TryStartLease() ?? throw new ServiceError("start_busy");
         var launched = false;
         try
         {
-            try { return await ProbeLocal(target, token); }
+            try { return await CheckExisting(); }
             catch (ServiceError e) when (e.Message == "provider_refused") { }
+            if (modelsDirectory is not null && await Task.Run(() => OllamaModelFolder.Inspect(modelsDirectory, token), token) is null)
+                throw new ServiceError("ollama_folder_missing");
             starting();
-            await LocalPrograms.Start(target.Provider!, path, LocalAiSettings.Validate(target.Provider!, target.Endpoint), token);
+            await LocalPrograms.Start(target.Provider!, path, LocalAiSettings.Validate(target.Provider!, target.Endpoint), token, modelsDirectory);
             launched = true;
             using var until = CancellationTokenSource.CreateLinkedTokenSource(token);
             until.CancelAfter(TimeSpan.FromSeconds(16));
@@ -80,6 +85,12 @@ internal sealed partial class StudioWindow
             if (launched && token.IsCancellationRequested) _ = ReleaseLease(lease);
             else lease.Dispose();
         }
+
+        async Task<LocalProbe> CheckExisting()
+        {
+            var probe = await ProbeLocal(target, token);
+            return requireNewServer ? throw new ServiceError("ollama_running_for_folder") : probe;
+        }
     }
 
     private static async Task ReleaseLease(FileStream lease)
@@ -96,7 +107,8 @@ internal sealed partial class StudioWindow
             var target = ChatTarget();
             await EnsureInstance(true, limit.Token);
             var install = await Task.Run(() => LocalPrograms.Detect(LocalAiSettings.Ollama, localAi.OllamaPath), limit.Token);
-            await StartLocal(target, install.Path, () => ollamaStatus.Text = Ui.T("Démarrage en cours…"), limit.Token);
+            await StartLocal(target, install.Path, () => ollamaStatus.Text = Ui.T("Démarrage en cours…"), limit.Token,
+                localAi.OllamaModelsDirectory);
         }
         catch (ServiceError e) { operationStatus.Text = LocalApiState(e.Message); }
         catch (OperationCanceledException) { }
@@ -105,7 +117,30 @@ internal sealed partial class StudioWindow
         { operationStatus.Text = LocalApiState("provider_start_failed"); }
     }
 
-    private async Task ShowLocalAi()
+    private void SaveLocalAi(LocalAiSettings updated, string? token)
+    {
+        updated.Save();
+        var oldChat = ChatTarget();
+        var oldEmbeddings = EmbeddingTarget() with { ApiToken = null };
+        var oldEmbeddingModel = localAi.EmbeddingModel;
+        localAi = updated;
+        lmToken = token;
+        if (oldChat != ChatTarget() || !Equals(models.SelectedItem, updated.ChatModel))
+        {
+            capabilities.Clear();
+            lastModel = updated.ChatModel;
+            models.ItemsSource = null;
+            ShowModelNote();
+        }
+        if (oldEmbeddings != (EmbeddingTarget() with { ApiToken = null }) || oldEmbeddingModel != updated.EmbeddingModel)
+        {
+            ClearCitations();
+            UpdateDocumentList();
+            if (documents.Count > 0) documentStatus.Text = Ui.T("Le modèle de recherche a changé. Réindexez les documents de session.");
+        }
+    }
+
+    private Control LocalAiPage()
     {
         var draft = localAi with { ChatModel = models.SelectedItem as string ?? localAi.ChatModel ??
             (localAi.ChatProvider == LocalAiSettings.Ollama ? initial.Model : null) };
@@ -116,6 +151,7 @@ internal sealed partial class StudioWindow
         embeddingProvider.SelectedIndex = draft.EmbeddingProvider == LocalAiSettings.LmStudio ? 1 : 0;
         inspected.SelectedIndex = chatProvider.SelectedIndex;
         var chatModel = Select("Modèle conversationnel");
+        var correctionModel = Select("Modèle de correction");
         var embeddingModel = Select("Modèle de recherche documentaire");
         var ollamaAddress = Field("Adresse Ollama", "127.0.0.1:11434");
         var lmAddress = Field("Adresse LM Studio", "127.0.0.1:1234/v1");
@@ -138,9 +174,9 @@ internal sealed partial class StudioWindow
         var state = Label("", appearance.ReadingSize);
         foreach (var item in new[] { state, api, installation, inventory, output })
             AutomationProperties.SetLiveSetting(item, AutomationLiveSetting.Polite);
-        foreach (var item in new Control[] { chatProvider, embeddingProvider, inspected, chatModel, embeddingModel,
-                     ollamaAddress, lmAddress, secret, prompt, auto })
-            if (item is Avalonia.Controls.Primitives.TemplatedControl styled) styled.FontSize = appearance.ReadingSize;
+        readingControls.AddRange([chatProvider, embeddingProvider, inspected, chatModel, correctionModel, embeddingModel,
+            ollamaAddress, lmAddress, secret, prompt, auto]);
+        readingLabels.AddRange([output, installation, api, inventory, exe, detail, state]);
 
         var discover = Action("Revérifier");
         var choose = Action("Choisir l’exécutable");
@@ -148,10 +184,20 @@ internal sealed partial class StudioWindow
         var website = Action("Ouvrir le site officiel");
         var test = Action("Tester la connexion");
         var reply = Action("Tester une réponse");
-        var cancel = Action("Arrêter");
         var save = Action("Enregistrer", true);
-        var close = Action("Fermer");
-        cancel.IsEnabled = start.IsEnabled = reply.IsEnabled = false;
+        var setup = Action("Configurer les modèles Ollama", true);
+        var findFolder = Action("Chercher un dossier de modèles");
+        var startFolder = Action("Démarrer Ollama avec ce dossier");
+        var setupHint = Label("", 14, color: Muted);
+        var folderInfo = Label("", 14, color: Muted);
+        var useConversation = new OllamaChoice(Ui.T("Utiliser le modèle de conversation"), UseConversation: true);
+        foreach (var (button, caption) in new[] { (discover, "Revérifier"), (choose, "Choisir l’exécutable"),
+                     (start, "Démarrer le fournisseur"), (website, "Ouvrir le site officiel"),
+                     (test, "Tester la connexion"), (reply, "Tester une réponse"), (save, "Enregistrer"),
+                     (setup, "Configurer les modèles Ollama"), (findFolder, "Chercher un dossier de modèles"),
+                     (startFolder, "Démarrer Ollama avec ce dossier") })
+            ActionCaption(button, caption);
+        start.IsEnabled = reply.IsEnabled = false;
         var details = new Expander
         {
             Header = Ui.T("Détails techniques"), Content = Vertical(8,
@@ -161,25 +207,30 @@ internal sealed partial class StudioWindow
         var authFields = Vertical(5, Label("Jeton LM Studio (session)", appearance.ReadingSize), secret);
         var testInput = new Expander
         {
-            Header = Ui.T("Texte fictif du test"), IsExpanded = true,
-            Content = Vertical(5, prompt)
+            Header = Ui.T("Essai de réponse"), Content = Vertical(8,
+                Label("Texte fictif du test"), prompt, Wrap(reply), output)
         };
-        var layout = new Grid { RowDefinitions = new("Auto,*") };
-        var dialog = Dialog("IA locale", layout, 690, 650, scroll: false);
-        var chatAdvice = PcAdviceButton(dialog, () => PcSettings(Target(ProviderId(chatProvider.SelectedIndex)),
+        var chatAdvice = PcAdviceButton(this, () => PcSettings(Target(ProviderId(chatProvider.SelectedIndex)),
             chatModel.SelectedItem as string, false), chatModel);
-        var embeddingAdvice = PcAdviceButton(dialog, () => PcSettings(Target(ProviderId(embeddingProvider.SelectedIndex)),
+        var embeddingAdvice = PcAdviceButton(this, () => PcSettings(Target(ProviderId(embeddingProvider.SelectedIndex)),
             embeddingModel.SelectedItem as string, true), embeddingModel);
-        var body = Vertical(12, Heading("IA locale", 28, dialog),
-            Panel(Vertical(7, Label("Service à vérifier", appearance.ReadingSize, true), inspected,
-                installation, api, inventory, authFields, Wrap(discover, choose, start, website, test, reply, cancel))),
-            Panel(Vertical(7, Label("Fournisseur de conversation", appearance.ReadingSize, true), chatProvider,
-                Label("Modèle conversationnel", appearance.ReadingSize), Wrap(chatModel, chatAdvice),
-                Label("Fournisseur de recherche documentaire", appearance.ReadingSize, true), embeddingProvider,
-                Label("Modèle de recherche documentaire", appearance.ReadingSize), Wrap(embeddingModel, embeddingAdvice), auto)),
-            Panel(Vertical(7, details, testInput, output)));
-        Put(layout, Vertical(4, Wrap(save, close), state), 0);
-        Put(layout, new ScrollViewer { Content = body }, 1);
+        foreach (var selector in new[] { chatModel, embeddingModel }) { selector.MinWidth = 140; selector.MaxWidth = 300; }
+        var setupControls = Vertical(8, setupHint, Wrap(setup, findFolder, startFolder), folderInfo);
+        var service = Panel(Vertical(9, Label("Service à vérifier", 19, true), inspected,
+            ServiceState(installation), ServiceState(api), ServiceState(inventory), Wrap(start, discover, test), setupControls,
+            new Expander { Header = Label("Installation et connexion"), Content = Vertical(7,
+                authFields, Wrap(choose, website), details) }));
+        var roles = Vertical(10,
+            Panel(Vertical(8, Label("Conversation", 19, true), Label("Fournisseur de conversation"), chatProvider,
+                Label("Modèle conversationnel"), Wrap(chatModel, chatAdvice), testInput)),
+            Panel(Vertical(8, Label("Correction", 19, true), Label("Modèle de correction"), correctionModel,
+                Label("Le réglage dédié utilise Ollama. En mode partagé, Corriger utilise le modèle de conversation.", 14, color: Muted))),
+            Panel(Vertical(8, Label("Recherche documentaire", 19, true),
+                Label("Fournisseur de recherche documentaire"), embeddingProvider,
+                Label("Modèle de recherche documentaire"), Wrap(embeddingModel, embeddingAdvice))),
+            auto, Wrap(save), state);
+        var body = Vertical(12, Heading("IA locale"), ResponsiveColumns(service, roles, 760));
+        var layout = new ScrollViewer { Content = body };
 
         var installations = new Dictionary<string, LocalInstallation>();
         var results = new Dictionary<string, (LocalTarget Target, LocalProbe? Probe, string? Error)>();
@@ -187,6 +238,8 @@ internal sealed partial class StudioWindow
         var embeddingChoices = new Dictionary<string, string?>();
         chatChoices[draft.ChatProvider] = draft.ChatModel;
         embeddingChoices[draft.EmbeddingProvider] = draft.EmbeddingModel;
+        var correctionChoice = draft.CorrectionModel;
+        OllamaModelFolder? selectedFolder = null;
         var updating = false;
 
         string InspectId() => ProviderId(inspected.SelectedIndex);
@@ -211,7 +264,7 @@ internal sealed partial class StudioWindow
         {
             choices.TryGetValue(provider, out var preferred);
             var probe = CurrentProbe(provider);
-            var names = probe?.Models.Where(m => m.LocalVerified && m.Options.Capabilities.Contains(use))
+            var names = probe?.Models.Where(m => Compatible(m, use))
                 .Select(m => m.Model.Name).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
             names ??= preferred is null ? [] : [preferred];
             var fallback = use == "embedding" ? "qwen3-embedding:0.6b" : "qwen3.5:9b";
@@ -238,27 +291,42 @@ internal sealed partial class StudioWindow
             else if (lm && error == "provider_refused")
                 api.Text += "\n" + LocalApiState("lm_enable_server");
             inventory.Text = probe is null ? Ui.T("Modèles · inventaire indisponible") :
-                probe.Models.Length == 0 ? Ui.T("Modèles · aucun modèle") : Ui.F("Modèles · {0} détecté(s)", probe.Models.Length);
+                probe.Models.Length == 0 ? Ui.T(lm || probe.OllamaTagCount == 0 ? "Modèles · aucun modèle" :
+                    probe.OllamaTagCount > 0 ? "Modèles présents, compatibilité locale non confirmée." :
+                    "Modèles · inventaire indisponible") : Ui.F("Modèles · {0} détecté(s)", probe.Models.Length);
             if (probe?.Models.Any(m => !m.LocalVerified || !m.Options.CapabilitiesKnown) == true)
                 inventory.Text += "\n" + Ui.T("Origine locale ou capacités inconnues pour certains modèles.");
             exe.Text = found?.Path is { } path ? Ui.F("Exécutable · {0}", path) : "";
             detail.Text = probe is null ? "" : Ui.F("Version ou API · {0}", probe.Version) + "\n" +
                 string.Join("\n", probe.Models.Select(m => m.Model.Name + " · " +
                     (!m.Options.CapabilitiesKnown || !m.LocalVerified ? Ui.T("capacité inconnue") :
-                     m.Options.Capabilities.Contains("completion") ? Ui.T("conversation") :
-                     m.Options.Capabilities.Contains("embedding") ? Ui.T("recherche documentaire") : Ui.T("autre usage"))));
+                     string.Join(", ", m.Options.Capabilities.Select(CapabilityLabel)))));
             if (lm && probe is not null)
                 detail.Text += "\n" + Ui.T("Choisissez des modèles locaux dans LM Studio et gardez LM Link désactivé pour une exécution sur ce poste.");
             if (lm && probe?.Models.Any(m => m.Options.Capabilities.Contains("embedding")) == true)
                 detail.Text += "\n" + Ui.T("LM Studio ne fournit pas d’empreinte des poids. Core vérifie un vecteur témoin.");
             authFields.IsVisible = lm;
-            start.IsEnabled = localAiWork is null && error == "provider_refused" && found?.Path is not null &&
+            start.IsVisible = error == "provider_refused";
+            start.IsEnabled = localAiWork is null && start.IsVisible && found?.Path is not null &&
                 (!lm || LocalPrograms.IsCli(found.Path));
+            var ollama = CurrentProbe(LocalAiSettings.Ollama);
+            setupControls.IsVisible = !lm || ollama?.OllamaTagCount == 0;
+            setup.IsVisible = setupControls.IsVisible && ollama is not null;
+            setup.IsEnabled = localAiWork is null && setup.IsVisible;
+            setupHint.Text = ollama?.OllamaTagCount == 0
+                ? Ui.T("Inventaire vide. Lancez l’assistant de première configuration ou recherchez vos modèles dans un autre dossier.")
+                : !lm && error == "provider_refused" ? Ui.T("Démarrez Ollama pour lire l’inventaire de modèles.") : "";
+            startFolder.IsVisible = !lm && selectedFolder is not null;
+            startFolder.IsEnabled = localAiWork is null && startFolder.IsVisible && start.IsEnabled;
+            folderInfo.Text = selectedFolder is { } folder
+                ? Ui.F(folder.CountLimited ? "{0} · au moins {1} manifestes trouvés" : "{0} · {1} manifeste(s) trouvé(s)", folder.Path, folder.Manifests) +
+                    (probe is not null ? "\n" + LocalApiState("ollama_running_for_folder") : "")
+                : draft.OllamaModelsDirectory is { } configured ? Ui.F("Dossier choisi pour le démarrage de Studio : {0}", configured) : "";
             chatAdvice.IsEnabled = localAiWork is null && ValidAdviceTarget(ProviderId(chatProvider.SelectedIndex));
             embeddingAdvice.IsEnabled = localAiWork is null && ValidAdviceTarget(ProviderId(embeddingProvider.SelectedIndex));
             var p = CurrentProbe(ProviderId(chatProvider.SelectedIndex));
-            reply.IsEnabled = localAiWork is null && p?.Models.Any(m => m.LocalVerified &&
-                m.Model.Name == chatModel.SelectedItem as string && m.Options.Capabilities.Contains("completion")) == true;
+            reply.IsEnabled = localAiWork is null && p?.Models.Any(m =>
+                m.Model.Name == chatModel.SelectedItem as string && Compatible(m, "completion")) == true;
         }
 
         void Update()
@@ -266,25 +334,34 @@ internal sealed partial class StudioWindow
             updating = true;
             SetModels(chatModel, ProviderId(chatProvider.SelectedIndex), "completion", chatChoices);
             SetModels(embeddingModel, ProviderId(embeddingProvider.SelectedIndex), "embedding", embeddingChoices);
+            var corrections = CurrentProbe(LocalAiSettings.Ollama)?.Models.Where(model => Compatible(model, "completion"))
+                .OrderBy(model => model.Model.Name, StringComparer.Ordinal)
+                .Select(model => new OllamaChoice(model.Model.Name, model.Model.Name)).ToList() ?? [];
+            corrections.Insert(0, useConversation);
+            correctionModel.ItemsSource = corrections;
+            correctionModel.SelectedItem = correctionChoice is null ? useConversation : corrections.FirstOrDefault(choice => choice.Tag == correctionChoice);
+            correctionModel.PlaceholderText = Ui.T("Modèle de correction enregistré indisponible");
             updating = false;
             ShowState();
         }
 
         async Task Work(Func<CancellationToken, Task> action, int seconds = 28)
         {
-            if (localAiWork is not null) return;
+            if (shuttingDown || active is not null || localAiWork is not null) return;
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(seconds));
             using var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, deadline.Token);
             localAiWork = request;
             foreach (var control in new Control[] { discover, choose, start, test, reply, save, inspected, chatProvider,
-                         embeddingProvider, chatModel, embeddingModel, ollamaAddress, lmAddress, secret, prompt, chatAdvice, embeddingAdvice })
+                         embeddingProvider, chatModel, correctionModel, embeddingModel, ollamaAddress, lmAddress, secret, prompt,
+                         chatAdvice, embeddingAdvice, setup, findFolder, startFolder })
                 control.IsEnabled = false;
-            cancel.IsEnabled = true;
-            state.Text = Ui.T("Demande en cours…");
+            processingStatus.Text = Ui.T("Préparation");
+            SetBusy(true);
+            state.Text = "";
             try
             {
                 await action(request.Token);
-                state.Text = "";
+                state.Text = Ui.T("Vérification terminée.");
             }
             catch (OperationCanceledException) { state.Text = LocalApiState(deadline.IsCancellationRequested ? "timeout" : "cancelled"); }
             catch (ServiceError e) { state.Text = LocalApiState(e.Message); }
@@ -295,10 +372,13 @@ internal sealed partial class StudioWindow
             finally
             {
                 localAiWork = null;
+                processingStatus.Text = "";
+                SetBusy(false);
                 foreach (var control in new Control[] { discover, choose, test, save, inspected, chatProvider,
-                             embeddingProvider, chatModel, embeddingModel, ollamaAddress, lmAddress, secret, prompt, chatAdvice, embeddingAdvice })
+                             embeddingProvider, chatModel, correctionModel, embeddingModel, ollamaAddress, lmAddress, secret, prompt,
+                             chatAdvice, embeddingAdvice, findFolder })
                     control.IsEnabled = true;
-                cancel.IsEnabled = false;
+                operationStatus.Text = state.Text;
                 Update();
             }
         }
@@ -309,7 +389,7 @@ internal sealed partial class StudioWindow
                 installations[provider] = await Task.Run(() => LocalPrograms.Detect(provider, draft.Executable(provider)), token);
             var target = Target(provider);
             results.Remove(provider);
-            try { results[provider] = (target, await ProbeLocal(target, token), null); }
+            try { results[provider] = (target, await WithTagCount(target, await ProbeLocal(target, token), token), null); }
             catch (ServiceError e) { results[provider] = (target, null, e.Message); }
         }
 
@@ -321,8 +401,21 @@ internal sealed partial class StudioWindow
             if (all) await Detect(ProviderId(inspected.SelectedIndex == 0 ? 1 : 0), find, token);
         });
 
-        chatProvider.SelectionChanged += (_, _) => { inspected.SelectedIndex = chatProvider.SelectedIndex; Update(); };
-        embeddingProvider.SelectionChanged += (_, _) => { inspected.SelectedIndex = embeddingProvider.SelectedIndex; Update(); };
+        static async Task<LocalProbe> WithTagCount(LocalTarget target, LocalProbe probe, CancellationToken token)
+        {
+            if (target.Provider != LocalAiSettings.Ollama || probe.Models.Length != 0) return probe;
+            try
+            {
+                var address = LocalAiSettings.Validate(LocalAiSettings.Ollama, target.Endpoint);
+                return probe with { OllamaTagCount = await OllamaSetupApi.InventoryCount(address, token) };
+            }
+            catch (Exception e) when (e is HttpRequestException or JsonException or InvalidOperationException ||
+                e is OperationCanceledException && !token.IsCancellationRequested)
+            { return probe; }
+        }
+
+        chatProvider.SelectionChanged += (_, _) => { if (!updating) { inspected.SelectedIndex = chatProvider.SelectedIndex; Update(); } };
+        embeddingProvider.SelectionChanged += (_, _) => { if (!updating) { inspected.SelectedIndex = embeddingProvider.SelectedIndex; Update(); } };
         inspected.SelectionChanged += (_, _) => ShowState();
         ollamaAddress.TextChanged += (_, _) => Update();
         lmAddress.TextChanged += (_, _) => Update();
@@ -337,6 +430,10 @@ internal sealed partial class StudioWindow
         {
             if (!updating) embeddingChoices[ProviderId(embeddingProvider.SelectedIndex)] = embeddingModel.SelectedItem as string;
         };
+        correctionModel.SelectionChanged += (_, _) =>
+        {
+            if (!updating && correctionModel.SelectedItem is OllamaChoice choice) correctionChoice = choice.Tag;
+        };
         discover.Click += async (_, _) => await RefreshPage(true);
         test.Click += async (_, _) => await RefreshPage(false);
         choose.Click += async (_, _) =>
@@ -344,7 +441,7 @@ internal sealed partial class StudioWindow
             var provider = InspectId();
             await Work(async token =>
             {
-                var files = await dialog.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+                var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
                 {
                     Title = Ui.T("Choisir l’exécutable"), AllowMultiple = false,
                     FileTypeFilter = OperatingSystem.IsWindows()
@@ -367,18 +464,103 @@ internal sealed partial class StudioWindow
             }
             catch (System.ComponentModel.Win32Exception) { state.Text = Ui.T("Impossible d’ouvrir le site officiel."); }
         };
-        start.Click += async (_, _) => await Work(async token =>
+        start.Click += async (_, _) => await StartProvider();
+        startFolder.Click += async (_, _) => await StartProvider(selectedFolder);
+        findFolder.Click += async (_, _) => await FindFolder();
+        setup.Click += async (_, _) =>
+        {
+            try
+            {
+                var target = Target(LocalAiSettings.Ollama);
+                var probe = CurrentProbe(LocalAiSettings.Ollama);
+                if (probe is null) return;
+                await ShowOllamaSetup(target, probe, ApplySetup, FindFolder, setup);
+                await Refresh(false);
+
+                void ApplySetup(LocalProbe inventory, OllamaRoleChoices choices)
+                {
+                    results[LocalAiSettings.Ollama] = (target, inventory, null);
+                    if (choices.HasChanges)
+                    {
+                        var updated = localAi with
+                        {
+                            OllamaAddress = target.Endpoint!,
+                            ChatProvider = choices.Chat is null ? localAi.ChatProvider : LocalAiSettings.Ollama,
+                            ChatModel = choices.Chat ?? (localAi.ChatProvider == LocalAiSettings.Ollama ? models.SelectedItem as string : null) ?? localAi.ChatModel,
+                            CorrectionModel = choices.UseConversation ? null : choices.Correction ?? localAi.CorrectionModel,
+                            EmbeddingProvider = choices.Embedding is null ? localAi.EmbeddingProvider : LocalAiSettings.Ollama,
+                            EmbeddingModel = choices.Embedding ?? localAi.EmbeddingModel
+                        };
+                        SaveLocalAi(updated, lmToken);
+                        updating = true;
+                        if (choices.Chat is not null)
+                        {
+                            chatChoices[LocalAiSettings.Ollama] = choices.Chat;
+                            chatProvider.SelectedIndex = 0;
+                        }
+                        if (choices.Embedding is not null)
+                        {
+                            embeddingChoices[LocalAiSettings.Ollama] = choices.Embedding;
+                            embeddingProvider.SelectedIndex = 0;
+                        }
+                        if (choices.Correction is not null || choices.UseConversation) correctionChoice = updated.CorrectionModel;
+                        updating = false;
+                    }
+                    Update();
+                }
+            }
+            catch (ApiFault e) { state.Text = LocalApiState(e.Code); }
+        };
+
+        async Task FindFolder()
+        {
+            if (active is not null || localAiWork is not null || shuttingDown) return;
+            try
+            {
+                var suggestedPath = selectedFolder?.Path ?? draft.OllamaModelsDirectory ??
+                    Environment.GetEnvironmentVariable("OLLAMA_MODELS") ??
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".ollama");
+                var suggested = Path.IsPathFullyQualified(suggestedPath) &&
+                    (!OperatingSystem.IsWindows() || !suggestedPath.StartsWith(@"\\", StringComparison.Ordinal))
+                    ? await StorageProvider.TryGetFolderFromPathAsync(suggestedPath) : null;
+                var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+                {
+                    Title = Ui.T("Chercher un dossier de modèles"), AllowMultiple = false, SuggestedStartLocation = suggested
+                });
+                if (folders.FirstOrDefault()?.TryGetLocalPath() is not { } path) return;
+                selectedFolder = await Task.Run(() => OllamaModelFolder.Inspect(path, lifetime.Token), lifetime.Token);
+                state.Text = Ui.T(selectedFolder is null ? "Aucun inventaire Ollama exploitable dans ce dossier."
+                    : "Dossier de modèles repéré. Les fichiers restent à leur emplacement.");
+                ShowState();
+            }
+            catch (OperationCanceledException) when (shuttingDown) { }
+            catch (Exception e) when (LocalSession.StorageError(e) || e is ArgumentException or NotSupportedException)
+            { state.Text = Ui.T("Impossible de lire ce dossier de modèles."); }
+        }
+
+        async Task StartProvider(OllamaModelFolder? folder = null) => await Work(async token =>
         {
             var provider = InspectId();
             var target = Target(provider);
             await EnsureInstance(true, token);
             try
             {
-                var probe = await StartLocal(target, installations.GetValueOrDefault(provider)?.Path,
-                    () => api.Text = Ui.F("API · {0}", Ui.T("Démarrage en cours…")), token);
+                var executable = installations.GetValueOrDefault(provider)?.Path;
+                var modelsDirectory = provider == LocalAiSettings.Ollama ? folder?.Path ?? draft.OllamaModelsDirectory : null;
+                var probe = await WithTagCount(target, await StartLocal(target, executable,
+                    () => api.Text = Ui.F("API · {0}", Ui.T("Démarrage en cours…")), token,
+                    modelsDirectory, requireNewServer: folder is not null), token);
                 results[provider] = (target, probe, null);
+                if (folder is not null)
+                {
+                    SaveLocalAi(localAi with { OllamaAddress = target.Endpoint!, OllamaModelsDirectory = folder.Path,
+                        OllamaPath = executable }, lmToken);
+                    draft = draft with { OllamaModelsDirectory = folder.Path };
+                    selectedFolder = null;
+                }
             }
-            catch (ServiceError e) { results[provider] = (target, null, e.Message); throw; }
+            catch (ServiceError e) when (e.Message is not ("ollama_running_for_folder" or "ollama_folder_missing"))
+            { results[provider] = (target, null, e.Message); throw; }
         });
         reply.Click += async (_, _) =>
         {
@@ -388,12 +570,18 @@ internal sealed partial class StudioWindow
             {
                 var target = Target(ProviderId(chatProvider.SelectedIndex));
                 if (chatModel.SelectedItem is not string model || string.IsNullOrWhiteSpace(prompt.Text)) return;
+                using var animation = AnimateResponse();
                 output.Text = "";
                 await EnsureInstance(true, token);
-                output.Text = (await TestLocalReply(target, model, prompt.Text, token)).Text;
+                output.Text = (await TestLocalReply(target, model, prompt.Text, token, visibleText: (text, _) =>
+                {
+                    if (token.IsCancellationRequested) return;
+                    processingStatus.Text = Ui.T("Réponse en cours");
+                    output.Text = text;
+                })).Text;
             }, 45);
         };
-        save.Click += (_, _) =>
+        save.Click += async (_, _) =>
         {
             try
             {
@@ -404,38 +592,31 @@ internal sealed partial class StudioWindow
                     Target(LocalAiSettings.LmStudio).Endpoint!,
                     installations.GetValueOrDefault(LocalAiSettings.Ollama)?.Path ?? draft.OllamaPath,
                     installations.GetValueOrDefault(LocalAiSettings.LmStudio)?.Path ?? draft.LmPath, auto.IsChecked == true);
-                updated.Save();
-                var oldChat = ChatTarget();
-                var oldEmbeddings = EmbeddingTarget() with { ApiToken = null };
-                var oldEmbeddingModel = localAi.EmbeddingModel;
-                localAi = updated;
-                lmToken = secret.Text?.Trim();
-                if (oldChat != ChatTarget() || !Equals(models.SelectedItem, updated.ChatModel))
-                {
-                    capabilities.Clear();
-                    lastModel = updated.ChatModel;
-                    models.ItemsSource = null;
-                    ShowModelNote();
-                }
-                if (oldEmbeddings != (EmbeddingTarget() with { ApiToken = null }) || oldEmbeddingModel != updated.EmbeddingModel)
-                {
-                    ClearCitations();
-                    UpdateDocumentList();
-                    if (documents.Count > 0) documentStatus.Text = Ui.T("Le modèle de recherche a changé. Réindexez les documents de session.");
-                }
+                SaveLocalAi(updated with { CorrectionModel = correctionChoice, OllamaModelsDirectory = draft.OllamaModelsDirectory },
+                    secret.Text?.Trim());
                 state.Text = Ui.T("Préférences IA locale enregistrées.");
+                await Refresh(true);
             }
             catch (ApiFault e) { state.Text = LocalApiState(e.Code); }
             catch (Exception e) when (LocalSession.StorageError(e))
             { state.Text = Ui.T("Impossible d’enregistrer les préférences."); }
         };
-        close.Click += (_, _) => dialog.Close();
-        cancel.Click += (_, _) => localAiWork?.Cancel();
-        dialog.Closed += (_, _) => localAiWork?.Cancel();
-        dialog.Opened += async (_, _) => await RefreshPage(true, all: true);
+        var visited = false;
+        layout.Loaded += async (_, _) =>
+        {
+            if (active is not null || localAiWork is not null) return;
+            var find = !visited;
+            visited = true;
+            await RefreshPage(find, all: true);
+        };
         Update();
-        await dialog.ShowDialog(this);
-        await Refresh(false);
+        return layout;
+
+        static Border ServiceState(TextBlock text) => new()
+        {
+            Background = Soft, CornerRadius = new Avalonia.CornerRadius(7),
+            Padding = new Avalonia.Thickness(10, 7), Child = text
+        };
     }
 
     private sealed record LocalReply(string Text, double? FirstMs, double? TotalMs, Metrics? Metrics);

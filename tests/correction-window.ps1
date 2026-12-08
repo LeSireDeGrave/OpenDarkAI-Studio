@@ -52,13 +52,17 @@ function Capture {
  }finally{$image.Dispose()}
 }
 function Send-Text($Text,$Action,$Pattern){
- if($Action -eq "Envoyer"){Click "Conversation"}else{Click "Travail sur un texte"}
  (Edit 'Votre texte').SetValue($Text)
  Click $Action
  Start-Sleep -Milliseconds 300
  Wait-Until { Text-Matches $Pattern } "Réponse non terminée : $Text"
  $result=(Edit 'Réponse ou proposition').Current.Value
- if($Action -eq 'Corriger' -and (Edit 'Texte original').Current.Value -cne $Text){throw 'Original différent'}
+ if($Action -eq 'Corriger'){
+  $original=(Find 'Texte original').GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern)
+  $original.Expand()
+  Wait-Until {Find 'Texte original' ([Windows.Automation.ControlType]::Edit)} 'Original indisponible'
+  if((Edit 'Texte original').Current.Value -cne $Text){throw 'Original différent'}
+ }
  if((Edit 'Votre texte').Current.Value -cne $Text){throw 'Saisie modifiée'}
  return $result
 }
@@ -126,7 +130,6 @@ try {
    $answer=Send-Text 'Les portes ferme à midi.' 'Corriger' 'Proposition à relire|Sortie incomplète'
    [pscustomobject]@{id='modele-leger';ui=$answer} | ConvertTo-Json -Compress
    Choose 'Modèle conversationnel' 'qwen3.5:9b'
-   Click 'Conversation'
    (Edit 'Votre texte').SetValue('Écris un très long roman fictif, en plusieurs chapitres.')
    Click 'Envoyer'
    Wait-Until {

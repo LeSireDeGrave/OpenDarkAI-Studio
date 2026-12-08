@@ -1,11 +1,11 @@
 ﻿using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
-using Avalonia.Styling;
 
 namespace Studio;
 
@@ -22,6 +22,8 @@ internal sealed partial class StudioWindow
         using var asset = AssetLoader.Open(new Uri("avares://OpenDarkAI.Studio/Assets/opendarkai-studio-logo.png"));
         return new Bitmap(asset);
     });
+    private readonly List<TemplatedControl> readingControls = [];
+    private readonly List<TextBlock> readingLabels = [];
 
     private static StackPanel Horizontal(params Control[] items)
     {
@@ -30,18 +32,10 @@ internal sealed partial class StudioWindow
         return panel;
     }
 
-    private static PathIcon Glyph(string path, double size = 17) => new()
-    {
-        Data = Geometry.Parse("F0 " + path), Width = size, Height = size,
-        Foreground = NightTheme.Brush("Muted"), VerticalAlignment = VerticalAlignment.Center,
-        IsHitTestVisible = false, Focusable = false
-    };
-
     private Control AiRobot(double size)
     {
-        var icon = Glyph("M10,1 H14 V4 H13 V7 H20 V10 H22 V17 H20 V21 H4 V17 H2 V10 H4 V7 H11 V4 H10 Z " +
-            "M6,9 V19 H18 V9 Z M8,11 H10 V13 H8 Z M14,11 H16 V13 H14 Z M9,16 H15 V17 H9 Z", size);
-        icon.HorizontalAlignment = HorizontalAlignment.Left;
+        var icon = new Image { Source = BrandBitmap.Value, Width = size, Height = size,
+            VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
         aiDecorations.Add(icon);
         return icon;
     }
@@ -54,6 +48,9 @@ internal sealed partial class StudioWindow
         foreach (var box in new[] { transcript, compose, answer, original, thoughts, documentInput, sourceText, query })
             box.FontSize = appearance.ReadingSize;
         docItems.FontSize = citationList.FontSize = appearance.ReadingSize;
+        foreach (var control in readingControls) control.FontSize = appearance.ReadingSize;
+        foreach (var label in readingLabels) label.FontSize = appearance.ReadingSize;
+        RenderAnswer();
         // Keep comparison and reflection panes readable without changing Windows scaling.
         original.Height = thoughts.Height = Math.Max(88, appearance.ReadingSize * 5.2);
     }
@@ -73,16 +70,11 @@ internal sealed partial class StudioWindow
         var animation = new CheckBox { Content = Ui.T("Animer le robot pendant les réponses"), IsChecked = appearance.AnimateRobot };
         var apply = Action("Appliquer", true);
         var cancel = Action("Fermer");
-        var dialog = new Window
-        {
-            Title = Ui.T("Apparence de Studio"), Icon = BrandIcon.Value, Width = 520, Height = 420, CanResize = false,
-            ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            RequestedThemeVariant = ThemeVariant.Dark, Background = Canvas, Foreground = Ink,
-            FontFamily = FontFamily
-        };
+        ActionCaption(apply, "Appliquer");
+        ActionCaption(cancel, "Fermer");
         var body = Vertical(10, Label("Bleu nuit", 24, true), Label("Taille de lecture et de saisie (16 à 22 DIP)"),
             size, decorations, Label("Présentation des outils de texte"), labels, animation, Wrap(apply, cancel));
-        dialog.Content = new Border { Padding = new Thickness(22), Child = new ScrollViewer { Content = body } };
+        var dialog = Dialog("Apparence de Studio", body, 540, 430);
         apply.Click += (_, _) =>
         {
             appearance = new Appearance(ReadingSize: (int)(size.Value ?? 16),

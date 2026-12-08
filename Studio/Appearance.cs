@@ -2,6 +2,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
@@ -40,11 +41,11 @@ internal static class NightTheme
 {
     internal static readonly Dictionary<string, string> Colors = new()
     {
-        ["Canvas"] = "#0B1220", ["Rail"] = "#0D1728", ["Surface"] = "#111F33",
-        ["Raised"] = "#14243A", ["Line"] = "#2D3F5B", ["Field"] = "#637B9A",
-        ["Ink"] = "#DFE8F4", ["Muted"] = "#A6B7CC", ["Focus"] = "#92C9FF",
-        ["Primary"] = "#284F7E", ["PrimaryText"] = "#E6F0FB", ["Hover"] = "#213A57",
-        ["Pressed"] = "#1D3856", ["Selection"] = "#233F62", ["DisabledInk"] = "#8296B0",
+        ["Canvas"] = "#0B1522", ["Rail"] = "#101D2D", ["Surface"] = "#132338",
+        ["Raised"] = "#182C43", ["Line"] = "#2B435D", ["Field"] = "#526C88",
+        ["Ink"] = "#ECF3FD", ["Muted"] = "#AAC0D7", ["Focus"] = "#9DD4FF",
+        ["Primary"] = "#90C9F5", ["PrimaryText"] = "#102438", ["Hover"] = "#233E57",
+        ["Pressed"] = "#2C4E6F", ["Selection"] = "#23445F", ["DisabledInk"] = "#8296B0",
         ["Error"] = "#FDA6AD", ["Warning"] = "#FFD275", ["Success"] = "#9CDFB7"
     };
 
@@ -58,7 +59,7 @@ internal static class NightTheme
         var theme = new FluentTheme();
         theme.Palettes[ThemeVariant.Dark] = new ColorPaletteResources
         {
-            Accent = Shade("Primary"), BaseHigh = Shade("Ink"), BaseMediumHigh = Shade("Muted"),
+            Accent = Shade("Pressed"), BaseHigh = Shade("Ink"), BaseMediumHigh = Shade("Muted"),
             BaseMedium = Shade("Muted"), BaseMediumLow = Shade("Field"), BaseLow = Shade("Line"),
             ChromeLow = Shade("Canvas"), ChromeMediumLow = Shade("Surface"), ChromeMedium = Shade("Raised"),
             ChromeHigh = Shade("Hover"), ChromeGray = Shade("Field"), ChromeAltLow = Shade("Canvas"),
@@ -91,12 +92,30 @@ internal static class NightTheme
 
         ButtonState(app, "action", ":pointerover", "Hover", "Ink");
         ButtonState(app, "action", ":pressed", "Pressed", "Ink");
-        ButtonState(app, "primary", ":pointerover", "Selection", "PrimaryText");
-        ButtonState(app, "primary", ":pressed", "Pressed", "PrimaryText");
+        ButtonState(app, "primary", ":pointerover", "Focus", "PrimaryText");
+        ButtonState(app, "primary", ":pressed", "Muted", "PrimaryText");
         ButtonState(app, "action", ":disabled", "Canvas", "DisabledInk");
         var focus = new Style(s => s.OfType<Button>().Class("action").Class(":focus-visible").Template().OfType<ContentPresenter>());
         focus.Setters.Add(new Setter(ContentPresenter.BorderBrushProperty, Brush("Focus")));
         app.Styles.Add(focus);
+        var navigation = new Style(s => s.OfType<Button>().Class("navigation").Template().OfType<ContentPresenter>());
+        navigation.Setters.Add(new Setter(ContentPresenter.BackgroundProperty, Brushes.Transparent));
+        navigation.Setters.Add(new Setter(ContentPresenter.BorderBrushProperty, Brushes.Transparent));
+        app.Styles.Add(navigation);
+        ButtonState(app, "navigation", ":pointerover", "Hover", "Ink");
+        var current = new Style(s => s.OfType<Button>().Class("current").Template().OfType<ContentPresenter>());
+        current.Setters.Add(new Setter(ContentPresenter.BackgroundProperty, Brush("Selection")));
+        current.Setters.Add(new Setter(ContentPresenter.BorderBrushProperty, Brush("Field")));
+        app.Styles.Add(current);
+        var navFocus = new Style(s => s.OfType<Button>().Class("navigation").Class(":focus-visible").Template().OfType<ContentPresenter>());
+        navFocus.Setters.Add(new Setter(ContentPresenter.BorderBrushProperty, Brush("Focus")));
+        app.Styles.Add(navFocus);
+        var splitter = new Style(s => s.OfType<GridSplitter>().Class("workspace-splitter").Class(":pointerover"));
+        splitter.Setters.Add(new Setter(GridSplitter.BackgroundProperty, Brush("Field")));
+        app.Styles.Add(splitter);
+        var splitterFocus = new Style(s => s.OfType<GridSplitter>().Class("workspace-splitter").Class(":focus-visible"));
+        splitterFocus.Setters.Add(new Setter(GridSplitter.BackgroundProperty, Brush("Focus")));
+        app.Styles.Add(splitterFocus);
         var selected = new Style(s => s.OfType<ListBoxItem>().Class(":selected"));
         selected.Setters.Add(new Setter(ListBoxItem.BorderBrushProperty, Brush("Focus")));
         selected.Setters.Add(new Setter(ListBoxItem.BorderThicknessProperty, new Thickness(1)));

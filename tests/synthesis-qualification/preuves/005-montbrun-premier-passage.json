@@ -1,0 +1,1202 @@
+{
+  "id": "pluripage",
+  "title": "Bilan en plusieurs parties du réseau de Montbrun",
+  "machine": "MSI",
+  "model": "qwen2.5:1.5b",
+  "portion": {
+    "number": 2,
+    "source": [
+      {
+        "start": 1536,
+        "text": "Le budget des acquisitions a atteint 38 000 € en 2026."
+      },
+      {
+        "start": 1591,
+        "text": "Les acquisitions ont porté sur les fonds usuels et sur les demandes exprimées par le public."
+      },
+      {
+        "start": 1684,
+        "text": "Le réseau ne comptabilise pas les dons dans ce budget."
+      },
+      {
+        "start": 1739,
+        "text": "Les agents ont vérifié les notices, préparé les documents et organisé leur mise en circulation."
+      },
+      {
+        "start": 1835,
+        "text": "Les retours des usagers ont été étudiés pour orienter le choix des documents."
+      },
+      {
+        "start": 1913,
+        "text": "La présentation des fonds a été revue à partir des pratiques constatées à l’accueil."
+      },
+      {
+        "start": 1998,
+        "text": "L’équipe a également expliqué la manière dont elle traite les suggestions de lectures."
+      },
+      {
+        "start": 2085,
+        "text": "Les demandes sont recueillies au guichet ou en ligne, puis étudiées lors des réunions de préparation."
+      },
+      {
+        "start": 2187,
+        "text": "Les responsables rencontrent les fournisseurs et vérifient les références avant commande."
+      },
+      {
+        "start": 2277,
+        "text": "Les commandes et les livraisons sont suivies dans le cadre habituel du réseau."
+      },
+      {
+        "start": 2356,
+        "text": "Les agents ont échangé sur les difficultés de classement rencontrées et sur la façon de rendre les nouvelles acquisitions plus visibles."
+      },
+      {
+        "start": 2493,
+        "text": "Les échanges ont porté en particulier sur l’information au public, les services disponibles et le circuit des documents."
+      },
+      {
+        "start": 2614,
+        "text": "La mise en rayon et le renouvellement des sélections sont décrits dans le bilan."
+      },
+      {
+        "start": 2695,
+        "text": "Les renseignements recueillis alimentent le travail des équipes sans modifier leurs procédures de commande."
+      },
+      {
+        "start": 2804,
+        "text": "Quatre agents et sept bénévoles assurent les ateliers."
+      },
+      {
+        "start": 2859,
+        "text": "Les ateliers ont lieu dans les espaces habituels du réseau et leur contenu varie selon les groupes accueillis."
+      },
+      {
+        "start": 2970,
+        "text": "Les agents préparent les supports pédagogiques et répondent aux questions du public."
+      },
+      {
+        "start": 3055,
+        "text": "Les bénévoles participent à l’accueil et à la remise en ordre des lieux."
+      },
+      {
+        "start": 3128,
+        "text": "Les participants peuvent indiquer leurs préférences et signaler les difficultés rencontrées."
+      },
+      {
+        "start": 3221,
+        "text": "Les animateurs échangent sur les supports utilisés, l’accueil des groupes et la répartition des tâches."
+      },
+      {
+        "start": 3325,
+        "text": "Le bilan présente le déroulement des ateliers, les matériaux utilisés et les retours formulés."
+      },
+      {
+        "start": 3420,
+        "text": "Les lieux d’accueil ont été observés pour vérifier qu’ils conviennent aux différents publics."
+      },
+      {
+        "start": 3514,
+        "text": "Les équipes choisissent les activités en tenant compte des besoins signalés."
+      },
+      {
+        "start": 3591,
+        "text": "Des comptes rendus sont préparés pour faciliter l’organisation et les échanges entre agents."
+      },
+      {
+        "start": 3684,
+        "text": "Certains documents sont remis aux participants pour leur permettre de poursuivre les activités."
+      },
+      {
+        "start": 3780,
+        "text": "Ils sont relus avant usage et adaptés aux publics accueillis."
+      },
+      {
+        "start": 3842,
+        "text": "Le bilan invite les agents à utiliser les retours dans la préparation des prochains ateliers et à partager les ressources qui se sont révélées utiles."
+      },
+      {
+        "start": 3993,
+        "text": "Les modalités d’inscription et les informations pratiques figurent dans les documents remis à l’accueil."
+      }
+    ],
+    "sent": [
+      {
+        "start": 1536,
+        "text": "Le budget des acquisitions a atteint 38 000 € en 2026."
+      },
+      {
+        "start": 1684,
+        "text": "Le réseau ne comptabilise pas les dons dans ce budget."
+      },
+      {
+        "start": 2695,
+        "text": "Les renseignements recueillis alimentent le travail des équipes sans modifier leurs procédures de commande."
+      },
+      {
+        "start": 2804,
+        "text": "Quatre agents et sept bénévoles assurent les ateliers."
+      },
+      {
+        "start": 3055,
+        "text": "Les bénévoles participent à l’accueil et à la remise en ordre des lieux."
+      },
+      {
+        "start": 3128,
+        "text": "Les participants peuvent indiquer leurs préférences et signaler les difficultés rencontrées."
+      }
+    ],
+    "attempts": [
+      {
+        "number": 1,
+        "retryReason": "None",
+        "system": "Fais une synthèse condensée, pas une liste, en français. Garde les faits essentiels et leurs liens, les noms, tous les nombres, dates et unités avec leur objet. Garde les vérifications encore à faire et ce à quoi s’applique chaque obligation ou réserve. Respecte le degré de certitude, le stade des projets, les obligations, les négations et le sens des conditions. Écris des phrases complètes, avec les accords corrects. Aucun fait ajouté. Omets les détails de diffusion. Rends le texte dans summary.",
+        "input": "Le budget des acquisitions a atteint 38 000 € en 2026. Le réseau ne comptabilise pas les dons dans ce budget. Les renseignements recueillis alimentent le travail des équipes sans modifier leurs procédures de commande. Quatre agents et sept bénévoles assurent les ateliers. Les bénévoles participent à l’accueil et à la remise en ordre des lieux. Les participants peuvent indiquer leurs préférences et signaler les difficultés rencontrées.",
+        "rawCandidate": "Le budget des acquisitions a atteint 38 000 € en 2026. Le réseau ne compte pas les dons dans ce budget. Les renseignements recueillis sont utilisés pour le travail des équipes sans modifier leurs procédures de commande. Quatre agents et sept bénévoles assurent les ateliers. Les bénévoles participent à l'accueil et à la remise en ordre des lieux. Les participants peuvent indiquer leurs préférences et signaler les difficultés rencontrées.",
+        "candidate": "Le budget des acquisitions a atteint 38 000 € en 2026. Le réseau ne compte pas les dons dans ce budget. Les renseignements recueillis sont utilisés pour le travail des équipes sans modifier leurs procédures de commande. Quatre agents et sept bénévoles assurent les ateliers. Les bénévoles participent à l'accueil et à la remise en ordre des lieux. Les participants peuvent indiquer leurs préférences et signaler les difficultés rencontrées.",
+        "stopReason": "stop",
+        "verdict": "Relations",
+        "error": null,
+        "requestMs": 576.42,
+        "coreMs": 560.7746,
+        "modelMetrics": {
+          "inputTokens": 301,
+          "outputTokens": 129,
+          "tokensPerSecond": 245.35443254655078,
+          "loadMs": 2.9994
+        },
+        "detail": {
+          "sourceFacts": [
+            {
+              "passage": {
+                "start": 1536,
+                "text": "Le budget des acquisitions a atteint 38 000 € en 2026."
+              },
+              "values": [
+                "38000:€",
+                "2026:",
+                "38000:€@2026"
+              ],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 1591,
+                "text": "Les acquisitions ont porté sur les fonds usuels et sur les demandes exprimées par le public."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 1684,
+                "text": "Le réseau ne comptabilise pas les dons dans ce budget."
+              },
+              "values": [],
+              "rules": "Negative",
+              "qualifiers": [
+                "budg"
+              ],
+              "measures": [],
+              "nuances": [
+                {
+                  "kind": 12,
+                  "subject": [
+                    "rese",
+                    "comp",
+                    "dons",
+                    "budg"
+                  ],
+                  "condition": null,
+                  "guardPolarity": null,
+                  "guardState": null,
+                  "pendingAction": null
+                }
+              ]
+            },
+            {
+              "passage": {
+                "start": 1739,
+                "text": "Les agents ont vérifié les notices, préparé les documents et organisé leur mise en circulation."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 1835,
+                "text": "Les retours des usagers ont été étudiés pour orienter le choix des documents."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 1913,
+                "text": "La présentation des fonds a été revue à partir des pratiques constatées à l’accueil."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 1998,
+                "text": "L’équipe a également expliqué la manière dont elle traite les suggestions de lectures."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2085,
+                "text": "Les demandes sont recueillies au guichet ou en ligne, puis étudiées lors des réunions de préparation."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2187,
+                "text": "Les responsables rencontrent les fournisseurs et vérifient les références avant commande."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2277,
+                "text": "Les commandes et les livraisons sont suivies dans le cadre habituel du réseau."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2356,
+                "text": "Les agents ont échangé sur les difficultés de classement rencontrées et sur la façon de rendre les nouvelles acquisitions plus visibles."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2493,
+                "text": "Les échanges ont porté en particulier sur l’information au public, les services disponibles et le circuit des documents."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2614,
+                "text": "La mise en rayon et le renouvellement des sélections sont décrits dans le bilan."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2695,
+                "text": "Les renseignements recueillis alimentent le travail des équipes sans modifier leurs procédures de commande."
+              },
+              "values": [],
+              "rules": "Negative",
+              "qualifiers": [
+                "comm"
+              ],
+              "measures": [],
+              "nuances": [
+                {
+                  "kind": 12,
+                  "subject": [
+                    "rens",
+                    "recu",
+                    "alim",
+                    "trav",
+                    "equi",
+                    "modi",
+                    "proc",
+                    "comm"
+                  ],
+                  "condition": null,
+                  "guardPolarity": null,
+                  "guardState": null,
+                  "pendingAction": null
+                }
+              ]
+            },
+            {
+              "passage": {
+                "start": 2804,
+                "text": "Quatre agents et sept bénévoles assurent les ateliers."
+              },
+              "values": [
+                "4:agent",
+                "7:benevole"
+              ],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2859,
+                "text": "Les ateliers ont lieu dans les espaces habituels du réseau et leur contenu varie selon les groupes accueillis."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2970,
+                "text": "Les agents préparent les supports pédagogiques et répondent aux questions du public."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3055,
+                "text": "Les bénévoles participent à l’accueil et à la remise en ordre des lieux."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3128,
+                "text": "Les participants peuvent indiquer leurs préférences et signaler les difficultés rencontrées."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": [
+                {
+                  "kind": 6,
+                  "subject": [
+                    "part",
+                    "indi",
+                    "pref",
+                    "sign",
+                    "diff",
+                    "renc"
+                  ],
+                  "condition": null,
+                  "guardPolarity": null,
+                  "guardState": null,
+                  "pendingAction": null
+                }
+              ]
+            },
+            {
+              "passage": {
+                "start": 3221,
+                "text": "Les animateurs échangent sur les supports utilisés, l’accueil des groupes et la répartition des tâches."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3325,
+                "text": "Le bilan présente le déroulement des ateliers, les matériaux utilisés et les retours formulés."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3420,
+                "text": "Les lieux d’accueil ont été observés pour vérifier qu’ils conviennent aux différents publics."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3514,
+                "text": "Les équipes choisissent les activités en tenant compte des besoins signalés."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3591,
+                "text": "Des comptes rendus sont préparés pour faciliter l’organisation et les échanges entre agents."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3684,
+                "text": "Certains documents sont remis aux participants pour leur permettre de poursuivre les activités."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3780,
+                "text": "Ils sont relus avant usage et adaptés aux publics accueillis."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3842,
+                "text": "Le bilan invite les agents à utiliser les retours dans la préparation des prochains ateliers et à partager les ressources qui se sont révélées utiles."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3993,
+                "text": "Les modalités d’inscription et les informations pratiques figurent dans les documents remis à l’accueil."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            }
+          ],
+          "candidateFacts": [
+            {
+              "passage": {
+                "start": 0,
+                "text": "Le budget des acquisitions a atteint 38 000 € en 2026."
+              },
+              "values": [
+                "38000:€",
+                "2026:",
+                "38000:€@2026"
+              ],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 55,
+                "text": "Le réseau ne compte pas les dons dans ce budget."
+              },
+              "values": [],
+              "rules": "Negative",
+              "qualifiers": [
+                "budg"
+              ],
+              "measures": [],
+              "nuances": [
+                {
+                  "kind": 12,
+                  "subject": [
+                    "rese",
+                    "comp",
+                    "dons",
+                    "budg"
+                  ],
+                  "condition": null,
+                  "guardPolarity": null,
+                  "guardState": null,
+                  "pendingAction": null
+                }
+              ]
+            },
+            {
+              "passage": {
+                "start": 104,
+                "text": "Les renseignements recueillis sont utilisés pour le travail des équipes sans modifier leurs procédures de commande."
+              },
+              "values": [],
+              "rules": "Negative",
+              "qualifiers": [
+                "trav",
+                "comm"
+              ],
+              "measures": [],
+              "nuances": [
+                {
+                  "kind": 12,
+                  "subject": [
+                    "rens",
+                    "recu",
+                    "util",
+                    "trav",
+                    "equi",
+                    "modi",
+                    "proc",
+                    "comm"
+                  ],
+                  "condition": null,
+                  "guardPolarity": null,
+                  "guardState": null,
+                  "pendingAction": null
+                }
+              ]
+            },
+            {
+              "passage": {
+                "start": 220,
+                "text": "Quatre agents et sept bénévoles assurent les ateliers."
+              },
+              "values": [
+                "4:agent",
+                "7:benevole"
+              ],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 275,
+                "text": "Les bénévoles participent à l'accueil et à la remise en ordre des lieux."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 348,
+                "text": "Les participants peuvent indiquer leurs préférences et signaler les difficultés rencontrées."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": [
+                {
+                  "kind": 6,
+                  "subject": [
+                    "part",
+                    "indi",
+                    "pref",
+                    "sign",
+                    "diff",
+                    "renc"
+                  ],
+                  "condition": null,
+                  "guardPolarity": null,
+                  "guardState": null,
+                  "pendingAction": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "number": 2,
+        "retryReason": "Relations",
+        "system": "Fais une synthèse condensée, pas une liste, en français. Garde les faits essentiels et leurs liens, les noms, tous les nombres, dates et unités avec leur objet. Garde les vérifications encore à faire et ce à quoi s’applique chaque obligation ou réserve. Respecte le degré de certitude, le stade des projets, les obligations, les négations et le sens des conditions. Écris des phrases complètes, avec les accords corrects. Aucun fait ajouté. Omets les détails de diffusion. Rends le texte dans summary.\nCorrige la tentative précédente. Ne précise jamais une période de comparaison absente du texte. Reprends les clauses sensibles telles quelles si nécessaire.",
+        "input": "Le budget des acquisitions a atteint 38 000 € en 2026. Le réseau ne comptabilise pas les dons dans ce budget. Les renseignements recueillis alimentent le travail des équipes sans modifier leurs procédures de commande. Quatre agents et sept bénévoles assurent les ateliers. Les bénévoles participent à l’accueil et à la remise en ordre des lieux. Les participants peuvent indiquer leurs préférences et signaler les difficultés rencontrées.",
+        "rawCandidate": "Le budget des acquisitions a atteint 38 000 € en 2026. Le réseau ne compte pas les dons dans ce budget. Les informations recueillies sont utilisées pour le travail des équipes sans modifier leurs procédures de commande. Quatre agents et sept bénévoles assument les ateliers. Les bénévoles participent à l'accueil et à la réorganisation des lieux. Les participants peuvent indiquer leurs préférences et signaler les difficultés rencontrées.",
+        "candidate": "Le budget des acquisitions a atteint 38 000 € en 2026. Le réseau ne compte pas les dons dans ce budget. Les informations recueillies sont utilisées pour le travail des équipes sans modifier leurs procédures de commande. Quatre agents et sept bénévoles assument les ateliers. Les bénévoles participent à l'accueil et à la réorganisation des lieux. Les participants peuvent indiquer leurs préférences et signaler les difficultés rencontrées.",
+        "stopReason": "stop",
+        "verdict": "Relations",
+        "error": null,
+        "requestMs": 528.17,
+        "coreMs": 513.7674,
+        "modelMetrics": {
+          "inputTokens": 336,
+          "outputTokens": 121,
+          "tokensPerSecond": 254.568558889492,
+          "loadMs": 3.001
+        },
+        "detail": {
+          "sourceFacts": [
+            {
+              "passage": {
+                "start": 1536,
+                "text": "Le budget des acquisitions a atteint 38 000 € en 2026."
+              },
+              "values": [
+                "38000:€",
+                "2026:",
+                "38000:€@2026"
+              ],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 1591,
+                "text": "Les acquisitions ont porté sur les fonds usuels et sur les demandes exprimées par le public."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 1684,
+                "text": "Le réseau ne comptabilise pas les dons dans ce budget."
+              },
+              "values": [],
+              "rules": "Negative",
+              "qualifiers": [
+                "budg"
+              ],
+              "measures": [],
+              "nuances": [
+                {
+                  "kind": 12,
+                  "subject": [
+                    "rese",
+                    "comp",
+                    "dons",
+                    "budg"
+                  ],
+                  "condition": null,
+                  "guardPolarity": null,
+                  "guardState": null,
+                  "pendingAction": null
+                }
+              ]
+            },
+            {
+              "passage": {
+                "start": 1739,
+                "text": "Les agents ont vérifié les notices, préparé les documents et organisé leur mise en circulation."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 1835,
+                "text": "Les retours des usagers ont été étudiés pour orienter le choix des documents."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 1913,
+                "text": "La présentation des fonds a été revue à partir des pratiques constatées à l’accueil."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 1998,
+                "text": "L’équipe a également expliqué la manière dont elle traite les suggestions de lectures."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2085,
+                "text": "Les demandes sont recueillies au guichet ou en ligne, puis étudiées lors des réunions de préparation."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2187,
+                "text": "Les responsables rencontrent les fournisseurs et vérifient les références avant commande."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2277,
+                "text": "Les commandes et les livraisons sont suivies dans le cadre habituel du réseau."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2356,
+                "text": "Les agents ont échangé sur les difficultés de classement rencontrées et sur la façon de rendre les nouvelles acquisitions plus visibles."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2493,
+                "text": "Les échanges ont porté en particulier sur l’information au public, les services disponibles et le circuit des documents."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2614,
+                "text": "La mise en rayon et le renouvellement des sélections sont décrits dans le bilan."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2695,
+                "text": "Les renseignements recueillis alimentent le travail des équipes sans modifier leurs procédures de commande."
+              },
+              "values": [],
+              "rules": "Negative",
+              "qualifiers": [
+                "comm"
+              ],
+              "measures": [],
+              "nuances": [
+                {
+                  "kind": 12,
+                  "subject": [
+                    "rens",
+                    "recu",
+                    "alim",
+                    "trav",
+                    "equi",
+                    "modi",
+                    "proc",
+                    "comm"
+                  ],
+                  "condition": null,
+                  "guardPolarity": null,
+                  "guardState": null,
+                  "pendingAction": null
+                }
+              ]
+            },
+            {
+              "passage": {
+                "start": 2804,
+                "text": "Quatre agents et sept bénévoles assurent les ateliers."
+              },
+              "values": [
+                "4:agent",
+                "7:benevole"
+              ],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2859,
+                "text": "Les ateliers ont lieu dans les espaces habituels du réseau et leur contenu varie selon les groupes accueillis."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 2970,
+                "text": "Les agents préparent les supports pédagogiques et répondent aux questions du public."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3055,
+                "text": "Les bénévoles participent à l’accueil et à la remise en ordre des lieux."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3128,
+                "text": "Les participants peuvent indiquer leurs préférences et signaler les difficultés rencontrées."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": [
+                {
+                  "kind": 6,
+                  "subject": [
+                    "part",
+                    "indi",
+                    "pref",
+                    "sign",
+                    "diff",
+                    "renc"
+                  ],
+                  "condition": null,
+                  "guardPolarity": null,
+                  "guardState": null,
+                  "pendingAction": null
+                }
+              ]
+            },
+            {
+              "passage": {
+                "start": 3221,
+                "text": "Les animateurs échangent sur les supports utilisés, l’accueil des groupes et la répartition des tâches."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3325,
+                "text": "Le bilan présente le déroulement des ateliers, les matériaux utilisés et les retours formulés."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3420,
+                "text": "Les lieux d’accueil ont été observés pour vérifier qu’ils conviennent aux différents publics."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3514,
+                "text": "Les équipes choisissent les activités en tenant compte des besoins signalés."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3591,
+                "text": "Des comptes rendus sont préparés pour faciliter l’organisation et les échanges entre agents."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3684,
+                "text": "Certains documents sont remis aux participants pour leur permettre de poursuivre les activités."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3780,
+                "text": "Ils sont relus avant usage et adaptés aux publics accueillis."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3842,
+                "text": "Le bilan invite les agents à utiliser les retours dans la préparation des prochains ateliers et à partager les ressources qui se sont révélées utiles."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 3993,
+                "text": "Les modalités d’inscription et les informations pratiques figurent dans les documents remis à l’accueil."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            }
+          ],
+          "candidateFacts": [
+            {
+              "passage": {
+                "start": 0,
+                "text": "Le budget des acquisitions a atteint 38 000 € en 2026."
+              },
+              "values": [
+                "38000:€",
+                "2026:",
+                "38000:€@2026"
+              ],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 55,
+                "text": "Le réseau ne compte pas les dons dans ce budget."
+              },
+              "values": [],
+              "rules": "Negative",
+              "qualifiers": [
+                "budg"
+              ],
+              "measures": [],
+              "nuances": [
+                {
+                  "kind": 12,
+                  "subject": [
+                    "rese",
+                    "comp",
+                    "dons",
+                    "budg"
+                  ],
+                  "condition": null,
+                  "guardPolarity": null,
+                  "guardState": null,
+                  "pendingAction": null
+                }
+              ]
+            },
+            {
+              "passage": {
+                "start": 104,
+                "text": "Les informations recueillies sont utilisées pour le travail des équipes sans modifier leurs procédures de commande."
+              },
+              "values": [],
+              "rules": "Negative",
+              "qualifiers": [
+                "trav",
+                "comm"
+              ],
+              "measures": [],
+              "nuances": [
+                {
+                  "kind": 12,
+                  "subject": [
+                    "info",
+                    "recu",
+                    "util",
+                    "trav",
+                    "equi",
+                    "modi",
+                    "proc",
+                    "comm"
+                  ],
+                  "condition": null,
+                  "guardPolarity": null,
+                  "guardState": null,
+                  "pendingAction": null
+                }
+              ]
+            },
+            {
+              "passage": {
+                "start": 220,
+                "text": "Quatre agents et sept bénévoles assument les ateliers."
+              },
+              "values": [
+                "4:agent",
+                "7:benevole"
+              ],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": [
+                {
+                  "kind": 10,
+                  "subject": [
+                    "quat",
+                    "agen",
+                    "sept",
+                    "bene",
+                    "atel"
+                  ],
+                  "condition": null,
+                  "guardPolarity": null,
+                  "guardState": null,
+                  "pendingAction": null
+                }
+              ]
+            },
+            {
+              "passage": {
+                "start": 275,
+                "text": "Les bénévoles participent à l'accueil et à la réorganisation des lieux."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": []
+            },
+            {
+              "passage": {
+                "start": 347,
+                "text": "Les participants peuvent indiquer leurs préférences et signaler les difficultés rencontrées."
+              },
+              "values": [],
+              "rules": "None",
+              "qualifiers": [],
+              "measures": [],
+              "nuances": [
+                {
+                  "kind": 6,
+                  "subject": [
+                    "part",
+                    "indi",
+                    "pref",
+                    "sign",
+                    "diff",
+                    "renc"
+                  ],
+                  "condition": null,
+                  "guardPolarity": null,
+                  "guardState": null,
+                  "pendingAction": null
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

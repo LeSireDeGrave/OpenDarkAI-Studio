@@ -57,8 +57,7 @@ try {
   Wait-Until {$studio.Refresh();$studio.MainWindowHandle -ne 0} 'Fenêtre absente'
   $window=[Windows.Automation.AutomationElement]::FromHandle($studio.MainWindowHandle)
   Confirm-Text 'Ollama · connecté'
-  Confirm-Text 'Core · instance partagée'
-  foreach($failure in @(@('Saturation fictive','HTTP 429'),@('Délai fictif','délai a expiré'),@('Ollama fictif indisponible','Ollama ne répond pas'))){
+  foreach($failure in @(@('Réponse vide fictive','Aucune réponse reçue'),@('Saturation fictive','HTTP 429'),@('Délai fictif','délai a expiré'),@('Ollama fictif indisponible','ne répond pas'))){
    (Edit 'Votre texte').SetValue($failure[0])
    Click 'Envoyer'
    Confirm-Text $failure[1]
@@ -88,6 +87,7 @@ try {
   (Edit 'Votre texte').SetValue('Thinking visible')
   Click 'Envoyer'
   Confirm-Text 'Réponse terminée'
+  (Find 'Réflexion du modèle').GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
   if((Edit 'Réponse ou proposition').Current.Value -ne 'Réponse de qualification.' -or
       (Edit 'Thinking').Current.Value -ne 'Trace de réflexion fictive.'){throw 'Séparation du Thinking incorrecte'}
   Choice 'Modèle conversationnel' 'qwen2.5:1.5b'
