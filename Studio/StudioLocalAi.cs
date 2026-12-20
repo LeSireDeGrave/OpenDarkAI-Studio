@@ -413,6 +413,7 @@ internal sealed partial class StudioWindow
                 if (oldChat != ChatTarget() || !Equals(models.SelectedItem, updated.ChatModel))
                 {
                     capabilities.Clear();
+                    verifiedModels.Clear();
                     lastModel = updated.ChatModel;
                     models.ItemsSource = null;
                     ShowModelNote();

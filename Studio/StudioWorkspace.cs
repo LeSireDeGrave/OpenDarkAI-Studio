@@ -11,46 +11,43 @@ namespace Studio;
 
 internal sealed partial class StudioWindow
 {
-    private sealed record WorkBuffer(string Input = "", string Output = "", string Original = "",
-        string Reflection = "", bool ShowReflection = false);
-
     private readonly RotateTransform robotRotation = new();
     private readonly Stopwatch robotClock = new();
     private readonly DispatcherTimer robotTimer = new() { Interval = TimeSpan.FromMilliseconds(30) };
     private readonly TextBlock processingStatus = Label("", 14, true);
     private int animatedRequests;
 
-    private readonly Button conversationMode = Action("Conversation"), textModeButton = Action("Travail sur un texte");
-    private readonly TextBlock workspaceTitle = Label("Conversation", 19, true);
+    private readonly Button summarize = Action("Synthèse");
+    private readonly TextBlock responseTitle = Label("Réponse", 16, true);
     private readonly ComboBox workspaceTranslation = LanguageSelect("Langue cible de traduction");
     private readonly ComboBox settingsTranslation = LanguageSelect("Langue cible de traduction");
     private readonly StackPanel translationTarget = Vertical(3, Label("Langue cible de traduction", 14));
     private readonly TextBox transcript = Multi("Fil de conversation", "", true);
-    private readonly Grid workspace = new();
-    private readonly Grid editor = new() { RowDefinitions = new("Auto,*,Auto,Auto") };
+    private readonly MarkdownView markdown = new() { PremiumPresentation = false };
+    private readonly GridSplitter assistantSplitter = new() { Height = 7, ResizeDirection = GridResizeDirection.Rows,
+        ResizeBehavior = GridResizeBehavior.PreviousAndNext, HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly TextBlock chatHint = Label(ChatInput.Hint, 13, false, Muted);
+    private readonly Grid workspace = new()
+    {
+        RowDefinitions = new("3*,7,1.35*")
+        {
+            [2] = new RowDefinition(new GridLength(1.35, GridUnitType.Star)) { MinHeight = 210 }
+        }
+    };
+    private readonly Grid editor = new() { RowDefinitions = new("Auto,*,Auto"), RowSpacing = 8 };
     private readonly Grid result = new() { RowDefinitions = new("Auto,*,Auto") };
     private readonly Grid responseContent = new() { RowDefinitions = new("Auto,*") };
     private readonly ContentControl snapshot = new();
-    private readonly ContentControl previous = new();
+    private readonly Expander previous = new() { Header = Ui.T("Fil de conversation"), IsVisible = false, IsExpanded = true };
     private readonly List<TextBlock> toolCaptions = [];
-    private readonly WrapPanel tools = new();
-    private WorkBuffer conversationWork = new(), textWork = new();
-    private bool textMode, positionedForText = true, positionedSideBySide;
-    private string selectedTool = "correct";
+    private string selectedTool = "chat";
 
     private Control Assistant()
     {
-        ActionCaption(conversationMode, "Conversation");
-        ActionCaption(textModeButton, "Travail sur un texte");
-        conversationMode.Click += (_, _) => SetTextMode(false);
-        textModeButton.Click += (_, _) => SetTextMode(true);
-
-        var summarize = Action("Synthèse");
         summarize.Click += async (_, _) => await ShowSummary(Ui.T("Texte saisi"), compose.Text ?? "");
-        foreach (var (button, caption) in new[] { (correct, "Corriger"), (rewrite, "Reformuler"),
+        foreach (var (button, caption) in new[] { (send, "Envoyer"), (correct, "Corriger"), (rewrite, "Reformuler"),
                      (translate, "Traduire"), (summarize, "Synthèse") })
             toolCaptions.Add(ActionCaption(button, caption));
-        tools.Children.Add(Wrap(correct, rewrite, translate, summarize));
         workspaceTranslation.SelectedIndex = LanguageIndex(proposalLanguage);
         workspaceTranslation.SelectionChanged += (_, _) =>
             UpdateTranslationLanguage(Ui.Languages[Math.Max(0, workspaceTranslation.SelectedIndex)]);
@@ -60,114 +57,71 @@ internal sealed partial class StudioWindow
 
         var inputTitle = Label("Votre demande", 16, true);
         inputTitle.MinHeight = 44;
-        editor.Children.Add(inputTitle);
+        editor.Children.Add(Wrap(inputTitle, ChatInput.Edges(() => ChatInput.Scroller(compose))));
         Put(editor, compose, 1);
-        Put(editor, Wrap(send), 2);
+        Put(editor, Vertical(5, Wrap(send, correct, rewrite, translate, summarize, translationTarget), chatHint), 2);
 
-        var responseTitle = Label("Réponse", 16, true);
-        result.Children.Add(Wrap(responseTitle, copy));
+        ActionCaption(copy, "Copier");
+        result.Children.Add(Wrap(responseTitle, copy, ChatInput.Edges(() =>
+            selectedTool != "chat" ? ChatInput.Scroller(answer) : markdown)));
         responseContent.Children.Add(previous);
         Put(responseContent, answer, 1);
+        Put(responseContent, markdown, 1);
+        answer.TextChanged += (_, _) => RenderMarkdown();
         Put(result, responseContent, 1);
         snapshot.Content = Vertical(4, Label("Texte original", 14, true), original);
-        Put(editor, snapshot, 3);
-        Put(result, thoughts, 2);
+        Put(result, Vertical(5, snapshot, thoughts), 2);
 
         original.TextChanged += (_, _) => UpdateSnapshot();
         var pcAdvice = PcAdviceButton(this, () => PcSettings(ChatTarget(), models.SelectedItem as string, false), models, followAppearance: true);
         var setup = Vertical(7, Heading("Assistant"),
-            Wrap(conversationMode, textModeButton, threads, next),
-            Wrap(Vertical(3, Label("Modèle conversationnel", 14), Wrap(models, pcAdvice)), modelNote),
-            workspaceTitle, Wrap(tools, translationTarget));
+            Wrap(threads, next),
+            Wrap(Vertical(3, Label("Modèle conversationnel", 14), Wrap(models, pcAdvice)), modelNote));
         models.MaxWidth = 460;
         models.HorizontalAlignment = HorizontalAlignment.Left;
         var grid = new Grid { RowDefinitions = new("Auto,*"), MaxWidth = 1050 };
         grid.Children.Add(setup);
         Put(grid, workspace, 1);
-        workspace.Children.Add(editor);
         workspace.Children.Add(result);
-        workspace.SizeChanged += (_, _) => PositionWorkspace();
-        workspaceTitle.PropertyChanged += (_, _) =>
-        {
-            inputTitle.Text = Ui.T(textMode ? "Votre texte" : "Votre demande");
-            responseTitle.Text = Ui.T(textMode ? "Proposition" : "Réponse");
-        };
+        Put(workspace, assistantSplitter, 1);
+        Put(workspace, editor, 2);
+        editor.Margin = new Thickness(0, 4, 0, 0);
+        compose.MinHeight = 55;
+        compose.MaxHeight = double.PositiveInfinity;
         UpdateWorkspace();
-        return new ScrollViewer { Content = grid };
-    }
-
-    private void PositionWorkspace()
-    {
-        var compare = textMode && workspace.Bounds.Width >= 670;
-        var columns = compare ? "*,*" : "*";
-        var rows = compare ? "*" : textMode ? "Auto,*" : "*,Auto";
-        if (positionedForText != textMode || positionedSideBySide != compare)
-        {
-            workspace.ColumnDefinitions = new ColumnDefinitions(columns);
-            workspace.RowDefinitions = new RowDefinitions(rows);
-            positionedForText = textMode;
-            positionedSideBySide = compare;
-        }
-        Grid.SetRow(editor, textMode ? 0 : 1);
-        Grid.SetRow(result, textMode && !compare ? 1 : 0);
-        Grid.SetColumn(result, compare ? 1 : 0);
-        editor.Margin = compare ? new Thickness(0, 0, 10, 0) : new Thickness(0, 6, 0, 0);
-        compose.MaxHeight = textMode ? 230 : 132;
-        compose.MinHeight = textMode ? 136 : 60;
-    }
-
-    private void SetTextMode(bool value)
-    {
-        if (textMode == value) return;
-        var current = new WorkBuffer(compose.Text ?? "", answer.Text ?? "", original.Text ?? "",
-            thoughts.Text ?? "", thoughts.IsVisible);
-        if (textMode) textWork = current; else conversationWork = current;
-        textMode = value;
-        var saved = textMode ? textWork : conversationWork;
-        compose.Text = saved.Input;
-        answer.Text = saved.Output;
-        original.Text = saved.Original;
-        thoughts.Text = saved.Reflection;
-        thoughts.IsVisible = saved.ShowReflection;
-        copy.IsEnabled = saved.Output.Length > 0;
-        UpdateWorkspace();
+        return grid;
     }
 
     private void UpdateWorkspace()
     {
-        tools.IsVisible = textMode;
-        ToolTip.SetTip(copy, Ui.T(textMode ? "Copier la proposition" : "Copier la réponse"));
-        send.IsVisible = !textMode && active is null;
-        threads.IsVisible = next.IsVisible = !textMode;
-        conversationMode.Background = textMode ? Soft : NightTheme.Brush("Selection");
-        textModeButton.Background = textMode ? NightTheme.Brush("Selection") : Soft;
-        previous.IsVisible = !textMode;
-        answer.MinHeight = textMode ? 160 : 90;
-        answer.MaxHeight = textMode ? 380 : 230;
-        SelectTool(selectedTool);
+        var proposal = selectedTool != "chat";
+        responseTitle.Text = Ui.T(proposal ? "Proposition" : "Réponse");
+        ToolTip.SetTip(copy, Ui.T(proposal ? "Copier la proposition" : "Copier la réponse"));
+        answer.IsVisible = proposal;
+        markdown.IsVisible = !proposal;
+        previous.IsVisible = proposal && !string.IsNullOrEmpty(transcript.Text);
+        answer.MinHeight = 55;
+        answer.MaxHeight = double.PositiveInfinity;
+        RenderMarkdown();
         UpdateSnapshot();
-        PositionWorkspace();
     }
 
     private void UpdateSnapshot() =>
-        snapshot.IsVisible = textMode && !string.IsNullOrEmpty(original.Text);
+        snapshot.IsVisible = selectedTool != "chat" && !string.IsNullOrEmpty(original.Text);
 
     private void SelectTool(string action)
     {
         selectedTool = action;
-        workspaceTitle.Text = Ui.T(!textMode ? "Conversation" : action switch
-        { "rewrite" => "Reformuler", "translate" => "Traduire", _ => "Corriger" });
-        correct.Background = textMode && action == "correct" ? NightTheme.Brush("Selection") : Soft;
-        rewrite.Background = textMode && action == "rewrite" ? NightTheme.Brush("Selection") : Soft;
-        translate.Background = textMode && action == "translate" ? NightTheme.Brush("Selection") : Soft;
-        UpdateTranslationLanguage(proposalLanguage);
+        correct.Background = action == "correct" ? NightTheme.Brush("Selection") : Soft;
+        rewrite.Background = action == "rewrite" ? NightTheme.Brush("Selection") : Soft;
+        translate.Background = action == "translate" ? NightTheme.Brush("Selection") : Soft;
+        UpdateWorkspace();
     }
 
     private void UpdateTranslationLanguage(string languageId)
     {
         proposalLanguage = languageId;
         workspaceTranslation.SelectedIndex = settingsTranslation.SelectedIndex = LanguageIndex(languageId);
-        translationTarget.IsVisible = textMode;
     }
 
     private void RenderConversation(int count, string? pending)
@@ -178,7 +132,16 @@ internal sealed partial class StudioWindow
             Ui.T(message.Role == "user" ? "Votre demande" : "Réponse") + "\n" + message.Content));
         transcript.MaxHeight = 210;
         previous.Content = count == 0 && pending is null ? null : transcript;
+        previous.IsVisible = selectedTool != "chat" && previous.Content is not null;
         transcript.CaretIndex = transcript.Text.Length;
+        RenderMarkdown();
+    }
+
+    private void RenderMarkdown()
+    {
+        if (selectedTool != "chat") return;
+        markdown.Update(string.Join("\n\n", new[] { transcript.Text, string.IsNullOrEmpty(answer.Text) ? "" :
+            "### " + Ui.T("Réponse") + "\n" + answer.Text }.Where(s => !string.IsNullOrWhiteSpace(s))), appearance.ReadingSize);
     }
 
     private static ComboBox LanguageSelect(string name) =>
@@ -190,6 +153,7 @@ internal sealed partial class StudioWindow
         if (active is not { IsCancellationRequested: false } request) return;
         processingStatus.Text = Ui.T("Annulation en cours");
         stop.IsEnabled = false;
+        premiumStop.IsEnabled = false;
         request.Cancel();
     }
 

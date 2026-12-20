@@ -38,7 +38,7 @@ internal sealed record Appearance(string Theme = "Bleu nuit", int ReadingSize = 
 
 internal static class NightTheme
 {
-    internal static readonly Dictionary<string, string> Colors = new()
+    private static readonly Dictionary<string, string> ClassicColors = new()
     {
         ["Canvas"] = "#0B1220", ["Rail"] = "#0D1728", ["Surface"] = "#111F33",
         ["Raised"] = "#14243A", ["Line"] = "#2D3F5B", ["Field"] = "#637B9A",
@@ -48,22 +48,48 @@ internal static class NightTheme
         ["Error"] = "#FDA6AD", ["Warning"] = "#FFD275", ["Success"] = "#9CDFB7"
     };
 
+    private static readonly Dictionary<string, string> ProgrammingColors = new()
+    {
+        ["Canvas"] = "#071222", ["Rail"] = "#071326", ["Surface"] = "#10243D",
+        ["Raised"] = "#132D4B", ["Line"] = "#335478", ["Field"] = "#4A79A8",
+        ["Ink"] = "#EDF6FF", ["Muted"] = "#B4C9E0", ["Focus"] = "#5DCBFF",
+        ["Primary"] = "#087ABB", ["PrimaryText"] = "#FFFFFF", ["Hover"] = "#1E456B",
+        ["Pressed"] = "#134368", ["Selection"] = "#123D68", ["DisabledInk"] = "#8296B0",
+        ["Error"] = "#FDA6AD", ["Warning"] = "#FFD275", ["Success"] = "#9CDFB7"
+    };
+
     internal static IBrush Brush(string key) => (IBrush)Application.Current!.Resources["Studio." + key]!;
-    private static Color Shade(string key) => Color.Parse(Colors[key]);
+    private static ColorPaletteResources? palette;
+    private static bool programmingPresentation;
+
+    internal static void SelectPresentation(bool programming)
+    {
+        if (programmingPresentation == programming) return;
+        programmingPresentation = programming;
+        var colors = programming ? ProgrammingColors : ClassicColors;
+        foreach (var (key, value) in colors)
+            ((SolidColorBrush)Brush(key)).Color = Color.Parse(value);
+        if (palette is not null) ApplyPalette(palette, colors);
+    }
+
+    private static void ApplyPalette(ColorPaletteResources target, Dictionary<string, string> colors)
+    {
+        Color Shade(string key) => Color.Parse(colors[key]);
+        target.Accent = Shade("Primary"); target.BaseHigh = Shade("Ink"); target.BaseMediumHigh = Shade("Muted");
+        target.BaseMedium = Shade("Muted"); target.BaseMediumLow = Shade("Field"); target.BaseLow = Shade("Line");
+        target.ChromeLow = Shade("Canvas"); target.ChromeMediumLow = Shade("Surface"); target.ChromeMedium = Shade("Raised");
+        target.ChromeHigh = Shade("Hover"); target.ChromeGray = Shade("Field"); target.ChromeAltLow = Shade("Canvas");
+        target.ListLow = Shade("Hover"); target.ListMedium = Shade("Selection"); target.ErrorText = Shade("Error");
+    }
 
     internal static void Install(Application app)
     {
-        foreach (var (key, value) in Colors)
+        foreach (var (key, value) in ClassicColors)
             app.Resources["Studio." + key] = new SolidColorBrush(Color.Parse(value));
         var theme = new FluentTheme();
-        theme.Palettes[ThemeVariant.Dark] = new ColorPaletteResources
-        {
-            Accent = Shade("Primary"), BaseHigh = Shade("Ink"), BaseMediumHigh = Shade("Muted"),
-            BaseMedium = Shade("Muted"), BaseMediumLow = Shade("Field"), BaseLow = Shade("Line"),
-            ChromeLow = Shade("Canvas"), ChromeMediumLow = Shade("Surface"), ChromeMedium = Shade("Raised"),
-            ChromeHigh = Shade("Hover"), ChromeGray = Shade("Field"), ChromeAltLow = Shade("Canvas"),
-            ListLow = Shade("Hover"), ListMedium = Shade("Selection"), ErrorText = Shade("Error")
-        };
+        palette = new ColorPaletteResources();
+        ApplyPalette(palette, ClassicColors);
+        theme.Palettes[ThemeVariant.Dark] = palette;
         app.Styles.Add(theme);
 
         // Brushes consumed by the Fluent templates, including popup and contextual surfaces.

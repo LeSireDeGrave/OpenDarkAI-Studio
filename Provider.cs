@@ -10,14 +10,16 @@ namespace Odai;
 public sealed record Message(string Role, string Content);
 public sealed record ChatRequest(string? Model, Message[] Messages, string? System, string? Language,
     string? Thinking, int? Context, int? MaxTokens, JsonElement? Schema, int? TimeoutMs, string? Provider,
-    double? Temperature = null, string? Endpoint = null, string? ApiToken = null);
+    double? Temperature = null, string? Endpoint = null, string? ApiToken = null, int? KeepAliveSeconds = null);
 public sealed record EmbedRequest(string? Model, string[] Input, int? TimeoutMs, string? Provider,
     string? Endpoint = null, string? ApiToken = null);
-public sealed record Metrics(int? InputTokens, int? OutputTokens, double? TokensPerSecond, double? LoadMs);
+public sealed record Metrics(int? InputTokens, int? OutputTokens, double? TokensPerSecond, double? LoadMs,
+    double? PromptMs = null, double? GenerationMs = null, double? EngineTotalMs = null);
 public sealed record Delta(string? Content, string? Thinking, bool Done, string? Reason, Metrics? Metrics);
 public sealed record Model(string Name, string Digest, long Size);
 public sealed record ModelOptions(string[] Capabilities, bool? CanDisableThinking, bool CapabilitiesKnown = true,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Quantization = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Quantization = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? ContextLength = null);
 public sealed record LocalModel(Model Model, ModelOptions Options, bool LocalVerified = true, int? Context = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? LoadedContext = null);
 public sealed record LocalTarget(string? Provider = null, string? Endpoint = null, string? ApiToken = null, bool Inventory = true, bool IncludeResidents = false);
@@ -39,7 +41,7 @@ public interface IAiProvider
     Task<ResidentModel[]> Residents(CancellationToken token);
     Task<string[]> Capabilities(string model, CancellationToken token);
     IAsyncEnumerable<Delta> Chat(string model, Message[] messages, bool think, int context, int maxTokens,
-        JsonElement? schema, double temperature, CancellationToken token);
+        JsonElement? schema, double temperature, CancellationToken token, int? keepAliveSeconds = null);
     Task<Embedding> Embed(string model, string[] input, CancellationToken token);
 }
 
@@ -208,16 +210,25 @@ public sealed class Ollama : IAiProvider, IDisposable
             canDisable = values.EnumerateArray().Any(v => v.ValueKind == JsonValueKind.False);
         var quantization = root.TryGetProperty("details", out var details) && details.ValueKind == JsonValueKind.Object
             ? Text(details, "quantization_level") : null;
-        return new ModelOptions(capabilities, canDisable, Quantization: quantization);
+        int? contextLength = null;
+        if (root.TryGetProperty("model_info", out var info) && info.ValueKind == JsonValueKind.Object)
+            foreach (var property in info.EnumerateObject())
+                if (property.Name.EndsWith(".context_length", StringComparison.Ordinal) &&
+                    property.Value.ValueKind == JsonValueKind.Number &&
+                    property.Value.TryGetInt32(out var length) && length > 0)
+                    contextLength = contextLength is int known ? Math.Min(known, length) : length;
+        return new ModelOptions(capabilities, canDisable, Quantization: quantization, ContextLength: contextLength);
     }
 
     public async IAsyncEnumerable<Delta> Chat(string model, Message[] messages, bool think, int context,
-        int maxTokens, JsonElement? schema, double temperature, [EnumeratorCancellation] CancellationToken token)
+        int maxTokens, JsonElement? schema, double temperature, [EnumeratorCancellation] CancellationToken token,
+        int? keepAliveSeconds = null)
     {
         var request = new Dictionary<string, object?>
         {
             ["model"] = model, ["messages"] = messages, ["stream"] = true, ["think"] = think,
-            ["keep_alive"] = "2m", ["options"] = new { num_ctx = context, num_predict = maxTokens, temperature }
+            ["keep_alive"] = keepAliveSeconds is int seconds ? seconds : "2m",
+            ["options"] = new { num_ctx = context, num_predict = maxTokens, temperature }
         };
         if (schema is not null) request.Add("format", schema);
         using var response = await Send("api/chat", request, token);
@@ -238,7 +249,8 @@ public sealed class Ollama : IAiProvider, IDisposable
             var duration = Long(e, "eval_duration");
             var metrics = done ? new Metrics(Int(e, "prompt_eval_count"), count,
                 duration > 0 && count is int n ? n * 1e9 / duration.Value : null,
-                Long(e, "load_duration") / 1e6) : null;
+                Long(e, "load_duration") / 1e6, Long(e, "prompt_eval_duration") / 1e6,
+                duration / 1e6, Long(e, "total_duration") / 1e6) : null;
             yield return new Delta(hasMessage ? Text(message, "content") : null,
                 hasMessage ? Text(message, "thinking") : null, done, Text(e, "done_reason"), metrics);
             if (done) yield break;

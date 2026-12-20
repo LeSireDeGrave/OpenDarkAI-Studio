@@ -11,15 +11,22 @@ namespace Studio;
 
 internal sealed partial class StudioWindow
 {
+    private Image? programmingIllustration;
     private static readonly Lazy<WindowIcon> BrandIcon = new(() =>
     {
         using var asset = AssetLoader.Open(new Uri("avares://OpenDarkAI.Studio/Assets/opendarkai-studio.ico"));
         return new WindowIcon(asset);
     });
 
-    private static readonly Lazy<Bitmap> BrandBitmap = new(() =>
+    internal static readonly Lazy<Bitmap> BrandBitmap = new(() =>
     {
         using var asset = AssetLoader.Open(new Uri("avares://OpenDarkAI.Studio/Assets/opendarkai-studio-logo.png"));
+        return new Bitmap(asset);
+    });
+
+    private static readonly Lazy<Bitmap> MagicBitmap = new(() =>
+    {
+        using var asset = AssetLoader.Open(new Uri("avares://OpenDarkAI.Studio/Assets/premium-magic.png"));
         return new Bitmap(asset);
     });
 
@@ -49,11 +56,15 @@ internal sealed partial class StudioWindow
     private void ApplyAppearance()
     {
         foreach (var item in aiDecorations) item.IsVisible = appearance.AiDecorations;
+        if (programmingIllustration is not null)
+            programmingIllustration.IsVisible = appearance.AiDecorations && ReferenceEquals(pages.Content, navigation["Programmation"].View);
         foreach (var label in toolCaptions) label.IsVisible = appearance.ActionLabels;
         UpdateRobot();
         foreach (var box in new[] { transcript, compose, answer, original, thoughts, documentInput, sourceText, query })
             box.FontSize = appearance.ReadingSize;
         docItems.FontSize = citationList.FontSize = appearance.ReadingSize;
+        RenderMarkdown();
+        UpdateProgrammingAppearance();
         // Keep comparison and reflection panes readable without changing Windows scaling.
         original.Height = thoughts.Height = Math.Max(88, appearance.ReadingSize * 5.2);
     }

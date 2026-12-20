@@ -61,6 +61,19 @@ class Fixture(BaseHTTPRequestHandler):
         else:
             payload = self.rfile.read(int(self.headers["Content-Length"]))
         body = json.loads(payload)
+        if self.path == "/v1/local-ai/probe":
+            models = [
+                {"model": {"name": name, "digest": "fixture-" + name, "size": 1},
+                 "options": {"capabilities": capabilities, "canDisableThinking": True, "capabilitiesKnown": True},
+                 "localVerified": True, "context": 4096}
+                for name, capabilities in (
+                    ("qwen3.5:9b", ["completion", "thinking"]),
+                    ("qwen2.5:1.5b", ["completion"]),
+                    ("qwen3-embedding:0.6b", ["embedding"]),
+                )
+            ] if body.get("inventory", True) else []
+            self.send(200, {"provider": "ollama-local", "version": "fixture-local", "models": models, "residents": []})
+            return
         text = body["messages"][-1]["content"]
         if "schema" in body:
             if text.startswith("Annulation synthèse"):

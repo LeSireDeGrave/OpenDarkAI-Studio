@@ -129,7 +129,8 @@ internal sealed class LmStudio : IAiProvider, IDisposable
     }
 
     public async IAsyncEnumerable<Delta> Chat(string model, Message[] messages, bool think, int context,
-        int maxTokens, JsonElement? schema, double temperature, [EnumeratorCancellation] CancellationToken token)
+        int maxTokens, JsonElement? schema, double temperature, [EnumeratorCancellation] CancellationToken token,
+        int? keepAliveSeconds = null)
     {
         if ((await Inventory(token)).First(m => m.Model.Name == model).Context is int loaded && context > loaded)
             throw new ApiFault(422, "provider_context", "Le contexte LM Studio est inférieur au contexte demandé.");

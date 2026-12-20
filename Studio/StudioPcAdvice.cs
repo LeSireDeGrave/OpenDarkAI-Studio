@@ -45,6 +45,9 @@ internal sealed partial class StudioWindow
         PcHardware? hardware = null;
         LocalModel? model = null;
         ResidentModel? resident = null;
+        NvidiaSample[] nvidia = [];
+        string? measuredVersion = null;
+        string? residencyStatus = null;
         string? probeError = null;
         var probing = true;
         var computer = Label("", appearance.ReadingSize);
@@ -60,6 +63,8 @@ internal sealed partial class StudioWindow
         var cancel = Action("Arrêter");
         var close = Action("Fermer");
         var choose = Action("Choisir un modèle");
+        var preload = new Button { Content = Ui.T("Précharger le modèle") };
+        var unload = new Button { Content = Ui.T("Libérer le modèle") };
         foreach (var (button, name) in new[] { (run, "Tester sur ce PC"), (cancel, "Arrêter"), (choose, "Choisir un modèle"), (close, "Fermer") })
             ActionCaption(button, name).FontSize = appearance.ReadingSize;
         var rotation = new Avalonia.Media.RotateTransform();
@@ -72,7 +77,8 @@ internal sealed partial class StudioWindow
         body.Children.Add(Panel(Vertical(4, Label("Modèle et usages", appearance.ReadingSize, true), modelInfo)));
         body.Children.Add(Panel(Vertical(5, Label("Conseils et essai", appearance.ReadingSize, true), advice,
             Wrap(robot, status), timing, output, new Expander
-            { Header = Ui.T("Détails techniques"), FontSize = appearance.ReadingSize, Content = details })));
+            { Header = Ui.T("Détails techniques"), FontSize = appearance.ReadingSize,
+                Content = Vertical(8, details, Wrap(preload, unload)) })));
         Put(layout, new ScrollViewer { Content = body }, 0);
         Put(layout, Wrap(run, cancel, choose, close), 1);
 
@@ -94,8 +100,12 @@ internal sealed partial class StudioWindow
             var role = model?.Options.Capabilities.Contains(selection.Embedding ? "embedding" : "completion") == true
                 ? selection.Embedding ? "Embeddings pour la recherche documentaire." : "Conversation et travail sur un texte."
                 : "Capacité non confirmée.";
+            var placement = resident is { Bytes: > 0 } allocation
+                ? Ui.F("Résidence Ollama · {0:N1} Gio en VRAM sur {1:N1} Gio · {2:N1} %", allocation.VramBytes / 1073741824d,
+                    allocation.Bytes / 1073741824d, 100d * allocation.VramBytes / allocation.Bytes)
+                : Ui.T("Lieu d’exécution non confirmé.");
             modelInfo.Text = Ui.F("{0} · {1}", ProviderName(selection.Target.Provider), Value(selection.Model)) + "\n" +
-                Ui.T(role) + "\n" + Ui.T("Lieu d’exécution non confirmé.");
+                Ui.T(role) + "\n" + placement;
             advice.Text = Ui.T("Vérifiez la correction, les calculs et les synthèses. La rapidité ne mesure pas la fiabilité.");
             if (hardware?.Chassis == "Portable" && power.Source == "Sur batterie")
                 advice.Text += "\n" + Ui.T("Pour une longue séance, vous pouvez brancher le portable.");
@@ -113,6 +123,7 @@ internal sealed partial class StudioWindow
                     _ => LocalApiState(error)
                 });
             if (probeError is not null) status.Text += "\n" + LocalApiState(probeError);
+            if (residencyStatus is not null) status.Text += "\n" + residencyStatus;
             var result = trial?.Reply;
             timing.Text = attempt is null && result is not null
                 ? Ui.F("Premier texte · {0} ms · Durée totale · {1} ms", Number(result.FirstMs), Number(result.TotalMs)) + "\n" +
@@ -128,9 +139,30 @@ internal sealed partial class StudioWindow
                     ? string.Join("\n", adapters.Select(x => Ui.F("{0} · Dédiée {1} · Limite partagée {2}", x.Name, Ram(x.Dedicated), Ram(x.Shared))))
                     : Ui.F("Mémoire GPU dédiée, partagée ou unifiée · {0}", unavailable),
                 Ui.F("Quantification · {0}", Value(model?.Options.Quantization)),
+                Ui.F("Version du fournisseur · {0}", Value(measuredVersion)),
                 Ui.F("Contexte demandé · {0} · Contexte chargé détecté · {1}", selection.Context?.ToString(Ui.Culture) ?? unavailable,
                     (resident?.Context > 0 ? resident.Context : model?.LoadedContext)?.ToString(Ui.Culture) ?? unavailable),
                 Ui.F("Réflexion demandée · {0} · Application par le moteur · {1}", Reflection(selection), unavailable));
+            if (nvidia.Length > 0)
+                details.Text += "\n" + string.Join("\n", nvidia.Select(g =>
+                    Ui.F("{0} · pilote {1} · VRAM {2} / {3} Mio · libre {4} Mio · charge GPU {5} %",
+                        g.Name, g.Driver, g.UsedMiB, g.TotalMiB, g.FreeMiB, Number(g.Utilization)))) +
+                    "\n" + Ui.T("Relevé NVIDIA instantané, toutes applications confondues.");
+            if (lastProgrammingMeasurement is { } programming)
+            {
+                var measured = programming.Engine;
+                details.Text += "\n\n" + Ui.T("Dernière demande de programmation") + "\n" +
+                    Ui.F("{0} · contexte {1} · état {2}", programming.Model, programming.Context, programming.State) + "\n" +
+                    Ui.F("Premier texte reçu · {0} ms · premier rendu UI · {1} ms · durée totale · {2} ms",
+                        Number(programming.FirstReceivedMs), Number(programming.FirstRenderMs), Number(programming.TotalMs)) + "\n" +
+                    Ui.F("Chargement · {0} ms · prompt · {1} ms · génération · {2} ms · moteur · {3} ms",
+                        Number(measured?.LoadMs), Number(measured?.PromptMs), Number(measured?.GenerationMs), Number(measured?.EngineTotalMs)) + "\n" +
+                    Ui.F("Tokens entrée/sortie · {0}/{1} · génération · {2} tokens/s",
+                        measured?.InputTokens?.ToString(Ui.Culture) ?? unavailable, measured?.OutputTokens?.ToString(Ui.Culture) ?? unavailable,
+                        Number(measured?.TokensPerSecond)) + "\n" +
+                    Ui.F("Rendus UI · {0} · temps cumulé de construction · {1} ms", programming.UiUpdates, Number(programming.UiRenderMs)) + "\n" +
+                    Ui.T("Les temps UI mesurent la construction du contenu, pas le rafraîchissement physique de l’écran.");
+            }
             if (!selection.Embedding)
                 details.Text += "\n" + Ui.T("Un contexte plus grand demande davantage de mémoire. Adaptez-le à la longueur du texte.") +
                     "\n" + Ui.T("Si l’attente vous gêne, essayez un modèle conversationnel plus léger déjà installé.");
@@ -147,6 +179,9 @@ internal sealed partial class StudioWindow
             }
             run.IsEnabled = !probing && attempt is null && active is null && localAiWork is null && usable &&
                 selection is { Model: not null, Embedding: false, Context: not null, Temperature: not null };
+            preload.IsVisible = unload.IsVisible = selection.Target.Provider == LocalAiSettings.Ollama && !selection.Embedding;
+            preload.IsEnabled = run.IsEnabled && programmingPreferences.KeepAliveSeconds > 0;
+            unload.IsEnabled = attempt is null && !probing && active is null && localAiWork is null && resident is not null;
             cancel.IsVisible = robot.IsVisible = attempt is not null;
         }
 
@@ -159,8 +194,10 @@ internal sealed partial class StudioWindow
                 limit.CancelAfter(TimeSpan.FromSeconds(12));
                 await EnsureInstance(false, limit.Token);
                 var probe = await ProbeLocal(selection.Target with { IncludeResidents = true }, limit.Token);
+                measuredVersion = probe.Version;
                 model = probe.Models.FirstOrDefault(x => x.Model.Name == selection.Model);
                 resident = probe.Residents?.FirstOrDefault(x => x.Name == selection.Model);
+                nvidia = await NvidiaMonitor.Read(limit.Token);
             }
             catch (ServiceError e) { probeError = e.Message; }
             catch (OperationCanceledException) when (!token.IsCancellationRequested) { probeError = "timeout"; }
@@ -181,6 +218,43 @@ internal sealed partial class StudioWindow
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         };
+        async Task ControlResidency(bool load)
+        {
+            if (attempt is not null || active is not null || localAiWork is not null || selection.Model is not string name) return;
+            using var request = CancellationTokenSource.CreateLinkedTokenSource(token);
+            using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+            using var bounded = CancellationTokenSource.CreateLinkedTokenSource(request.Token, deadline.Token);
+            attempt = localAiWork = request;
+            residencyStatus = Ui.T(load ? "Préchargement en cours" : "Libération en cours");
+            Render();
+            try
+            {
+                var selectedContext = selection.Context ?? 4096;
+                if (load && PremiumVisible)
+                {
+                    var fits = programmingPreferences.Profile == ProgrammingProfile.Deep &&
+                        await OllamaPerformance.DeepFits(selection.Target, model, bounded.Token);
+                    selectedContext = ProgrammingBudgets.Select(programmingPreferences.Profile, selectedContext, model, 0, fits).Context;
+                }
+                var loaded = await OllamaPerformance.Load(selection.Target, name, selectedContext,
+                    load ? programmingPreferences.KeepAliveSeconds : 0, bounded.Token);
+                resident = loaded.FirstOrDefault(r => r.Name == name);
+                residencyStatus = Ui.T(load && resident is not null ? "Modèle préchargé." :
+                    !load && resident is null ? "Modèle libéré." : "Résidence non confirmée.");
+                nvidia = await NvidiaMonitor.Read(bounded.Token);
+            }
+            catch (OperationCanceledException) { residencyStatus = Ui.T("Traitement arrêté."); }
+            catch (ServiceError e) { residencyStatus = e.UserMessage; }
+            catch (Exception e) when (e is IOException or HttpRequestException or System.Text.Json.JsonException)
+            { residencyStatus = e.Message; }
+            finally
+            {
+                attempt = localAiWork = null;
+                if (!token.IsCancellationRequested) Render();
+            }
+        }
+        preload.Click += async (_, _) => await ControlResidency(true);
+        unload.Click += async (_, _) => await ControlResidency(false);
         run.Click += async (_, _) =>
         {
             if (attempt is not null || active is not null || localAiWork is not null || selection.Model is not string name) return;

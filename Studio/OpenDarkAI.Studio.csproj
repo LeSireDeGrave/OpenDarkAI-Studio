@@ -14,6 +14,7 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="[12.1.1]" />
     <ProjectReference Include="../OpenDarkAI.Core.csproj" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <InternalsVisibleTo Include="OpenDarkAI.ProgrammingQualification" />
   </ItemGroup>
   <Target Name="ExcludeNativeDebugSymbols" AfterTargets="ComputeFilesToPublish">
     <ItemGroup>

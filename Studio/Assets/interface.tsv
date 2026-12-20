@@ -376,3 +376,149 @@ Les compteurs du moteur peuvent inclure des tokens hors du texte affiché.	Engin
 Le fournisseur a interrompu la génération.	The provider interrupted generation.	Der Anbieter hat die Generierung unterbrochen.	El proveedor interrumpió la generación.	Il fornitore ha interrotto la generazione.
 Le fournisseur a refusé la demande.	The provider rejected the request.	Der Anbieter hat die Anfrage abgelehnt.	El proveedor rechazó la solicitud.	Il fornitore ha rifiutato la richiesta.
 Le flux s’est terminé avant la confirmation du fournisseur.	The stream ended before the provider confirmed completion.	Der Stream endete vor der Abschlussbestätigung des Anbieters.	El flujo terminó antes de que el proveedor confirmara el final.	Il flusso è terminato prima della conferma del fornitore.
+Programmation	Programming	Programmierung	Programación	Programmazione
+Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne	Enter to send · Shift + Enter for a new line	Eingabe zum Senden · Umschalt + Eingabe für eine neue Zeile	Intro para enviar · Mayús + Intro para una nueva línea	Invio per inviare · Maiusc + Invio per una nuova riga
+↑ Début	↑ Start	↑ Anfang	↑ Inicio	↑ Inizio
+↓ Fin	↓ End	↓ Ende	↓ Fin	↓ Fine
+Copier le code	Copy code	Code kopieren	Copiar código	Copia codice
+Code	Code	Code	Código	Codice
+Contexte insuffisant pour la demande.	Insufficient context for this request.	Unzureichender Kontext für die Anfrage.	Contexto insuficiente para la solicitud.	Contesto insufficiente per la richiesta.
+Historique partiel selon le budget de contexte.	Partial history within the context budget.	Teilweiser Verlauf im Kontextbudget.	Historial parcial según el presupuesto de contexto.	Cronologia parziale entro il budget di contesto.
+Proposer	Propose	Vorschlagen	Proponer	Proporre
+Agir dans ce projet	Act in this project	In diesem Projekt handeln	Actuar en este proyecto	Agire in questo progetto
+Mode de programmation	Programming mode	Programmiermodus	Modo de programación	Modalità di programmazione
+Modèle de programmation	Programming model	Programmiermodell	Modelo de programación	Modello di programmazione
+Mode manuel	Manual mode	Manueller Modus	Modo manual	Modalità manuale
+Demande de programmation	Programming request	Programmieranfrage	Solicitud de programación	Richiesta di programmazione
+Résultats et contexte transmis	Results and sent context	Ergebnisse und gesendeter Kontext	Resultados y contexto enviado	Risultati e contesto inviato
+Rechercher dans le projet	Search project	Im Projekt suchen	Buscar en el proyecto	Cerca nel progetto
+Texte ou symbole	Text or symbol	Text oder Symbol	Texto o símbolo	Testo o simbolo
+Aucun projet ouvert	No project open	Kein Projekt geöffnet	Ningún proyecto abierto	Nessun progetto aperto
+Ouvrir un projet	Open a project	Projekt öffnen	Abrir un proyecto	Apri un progetto
+Ajouter au contexte	Add to context	Zum Kontext hinzufügen	Añadir al contexto	Aggiungi al contesto
+Ajouter la sélection	Add selection	Auswahl hinzufügen	Añadir selección	Aggiungi selezione
+Vider le contexte	Clear context	Kontext leeren	Vaciar contexto	Svuota contesto
+Fermer l’onglet	Close tab	Tab schließen	Cerrar pestaña	Chiudi scheda
+Aperçu coloré	Highlighted preview	Farbige Vorschau	Vista resaltada	Anteprima colorata
+Comparer	Compare	Vergleichen	Comparar	Confronta
+Annuler la modification	Undo change	Änderung rückgängig machen	Deshacer cambio	Annulla modifica
+Vérifier	Check	Prüfen	Verificar	Verifica
+Expliquer	Explain	Erklären	Explicar	Spiega
+Proposer des tests	Propose tests	Tests vorschlagen	Proponer pruebas	Proponi test
+Explorateur	Explorer	Explorer	Explorador	Esplora file
+Éditeur	Editor	Editor	Editor	Editor
+Chat de programmation	Programming chat	Programmierchat	Chat de programación	Chat di programmazione
+Panneau	Pane	Bereich	Panel	Pannello
+Résultats de recherche	Search results	Suchergebnisse	Resultados de búsqueda	Risultati della ricerca
+Modifications	Changes	Änderungen	Cambios	Modifiche
+Résultats des compilations, tests et contexte	Build results, tests and context	Build-Ergebnisse, Tests und Kontext	Resultados de compilación, pruebas y contexto	Risultati compilazioni, test e contesto
+Les vérifications exécutent le code du projet avec vos droits. Le dossier de travail ne constitue pas un bac à sable.	Checks execute project code with your permissions. The working folder is not a sandbox.	Prüfungen führen Projektcode mit Ihren Rechten aus. Der Arbeitsordner ist keine Sandbox.	Las verificaciones ejecutan código con sus permisos. La carpeta de trabajo no es un entorno aislado.	Le verifiche eseguono il codice con i tuoi permessi. La cartella di lavoro non è una sandbox.
+Enregistrez les onglets modifiés avant de changer de projet.	Save modified tabs before switching projects.	Speichern Sie geänderte Tabs vor dem Projektwechsel.	Guarde las pestañas modificadas antes de cambiar de proyecto.	Salva le schede modificate prima di cambiare progetto.
+Fichiers exclus (exemples)	Excluded files (examples)	Ausgeschlossene Dateien (Beispiele)	Archivos excluidos (ejemplos)	File esclusi (esempi)
+Résultats partiels.	Partial results.	Teilergebnisse.	Resultados parciales.	Risultati parziali.
+Projet ouvert.	Project opened.	Projekt geöffnet.	Proyecto abierto.	Progetto aperto.
+Contexte sélectionné	Selected context	Ausgewählter Kontext	Contexto seleccionado	Contesto selezionato
+Contexte transmis	Sent context	Gesendeter Kontext	Contexto enviado	Contesto inviato
+Avant	Before	Vorher	Antes	Prima
+Après	After	Nachher	Después	Dopo
+Proposé	Proposed	Vorgeschlagen	Propuesto	Proposto
+Appliqué	Applied	Angewendet	Aplicado	Applicato
+Annulé	Undone	Rückgängig gemacht	Deshecho	Annullato
+Vérifié	Checked	Geprüft	Verificado	Verificato
+Action réservée au mode Agir dans ce projet.	Action requires Act in this project mode.	Aktion erfordert den Modus In diesem Projekt handeln.	La acción requiere el modo Actuar en este proyecto.	L’azione richiede la modalità Agire in questo progetto.
+Vérification indisponible pour ce fichier.	Check unavailable for this file.	Prüfung für diese Datei nicht verfügbar.	Verificación no disponible para este archivo.	Verifica non disponibile per questo file.
+Code de retour	Exit code	Rückgabecode	Código de salida	Codice di uscita
+Contexte {0} tokens · sortie maximale {1} tokens · estimation de la taille des entrées	Context {0} tokens · maximum output {1} tokens · estimated input size	Kontext {0} Tokens · maximale Ausgabe {1} Tokens · geschätzte Eingabegröße	Contexto {0} tokens · salida máxima {1} tokens · tamaño estimado de entrada	Contesto {0} token · uscita massima {1} token · dimensione stimata dell’ingresso
+Appels d’outils indisponibles. Utilisez le mode manuel.	Tool calls unavailable. Use manual mode.	Tool-Aufrufe nicht verfügbar. Manuellen Modus verwenden.	Llamadas a herramientas no disponibles. Use el modo manual.	Chiamate agli strumenti non disponibili. Usa la modalità manuale.
+Lisez le fichier avant de proposer une modification.	Read the file before proposing a change.	Datei vor Änderungsvorschlag lesen.	Lea el archivo antes de proponer un cambio.	Leggi il file prima di proporre una modifica.
+Commande indisponible.	Command unavailable.	Befehl nicht verfügbar.	Comando no disponible.	Comando non disponibile.
+Projet absent ou inaccessible.	Project missing or inaccessible.	Projekt fehlt oder ist nicht zugänglich.	Proyecto ausente o inaccesible.	Progetto assente o inaccessibile.
+Chemin hors projet ou exclu.	Path outside project or excluded.	Pfad außerhalb des Projekts oder ausgeschlossen.	Ruta fuera del proyecto o excluida.	Percorso esterno al progetto o escluso.
+Fichier absent, exclu ou trop volumineux.	File missing, excluded or too large.	Datei fehlt, ist ausgeschlossen oder zu groß.	Archivo ausente, excluido o demasiado grande.	File assente, escluso o troppo grande.
+Encodage non pris en charge.	Unsupported encoding.	Nicht unterstützte Kodierung.	Codificación no admitida.	Codifica non supportata.
+Le passage à remplacer doit être unique et exact.	The passage to replace must be unique and exact.	Die zu ersetzende Passage muss eindeutig und exakt sein.	El fragmento que se sustituye debe ser único y exacto.	Il passaggio da sostituire deve essere unico ed esatto.
+Modification déjà traitée.	Change already processed.	Änderung bereits verarbeitet.	Cambio ya procesado.	Modifica già elaborata.
+Modification externe détectée. Rechargez le fichier.	External change detected. Reload the file.	Externe Änderung erkannt. Datei neu laden.	Cambio externo detectado. Recargue el archivo.	Modifica esterna rilevata. Ricarica il file.
+Expliquer le code sélectionné.	Explain the selected code.	Ausgewählten Code erklären.	Explicar el código seleccionado.	Spiega il codice selezionato.
+Corriger le problème dans le code sélectionné.	Fix the problem in the selected code.	Problem im ausgewählten Code beheben.	Corregir el problema en el código seleccionado.	Correggi il problema nel codice selezionato.
+Proposer des tests pour le code sélectionné.	Propose tests for the selected code.	Tests für den ausgewählten Code vorschlagen.	Proponer pruebas para el código seleccionado.	Proponi test per il codice selezionato.
+Recharger	Reload	Neu laden	Recargar	Ricarica
+Le rechargement efface les modifications non enregistrées.	Reloading discards unsaved changes.	Beim Neuladen gehen ungespeicherte Änderungen verloren.	Recargar descarta los cambios sin guardar.	Ricaricare elimina le modifiche non salvate.
+Aucun appel d’outil effectué.	No tool call performed.	Kein Tool-Aufruf ausgeführt.	No se realizó ninguna llamada a herramientas.	Nessuna chiamata a strumenti eseguita.
+Création impossible dans ce chemin.	Cannot create at this path.	Erstellen unter diesem Pfad nicht möglich.	No se puede crear en esta ruta.	Impossibile creare in questo percorso.
+Réponse incomplète	Incomplete response	Unvollständige Antwort	Respuesta incompleta	Risposta incompleta
+Extraits des décisions précédentes (historique partiel)	Excerpts from earlier decisions (partial history)	Auszüge früherer Entscheidungen (Teil-Verlauf)	Extractos de decisiones anteriores (historial parcial)	Estratti delle decisioni precedenti (cronologia parziale)
+Fermer sans enregistrer	Close without saving	Ohne Speichern schließen	Cerrar sin guardar	Chiudi senza salvare
+Revenir à l’éditeur	Return to editor	Zum Editor zurückkehren	Volver al editor	Torna all’editor
+Des fichiers du projet contiennent des modifications non enregistrées.	Project files have unsaved changes.	Projektdateien enthalten ungespeicherte Änderungen.	Hay archivos del proyecto con cambios sin guardar.	I file del progetto contengono modifiche non salvate.
+Contexte préparé	Prepared context	Vorbereiteter Kontext	Contexto preparado	Contesto preparato
+Propositions enregistrées {0} · modifications appliquées {1}	Proposals recorded {0} · changes applied {1}	Erfasste Vorschläge {0} · angewendete Änderungen {1}	Propuestas registradas {0} · cambios aplicados {1}	Proposte registrate {0} · modifiche applicate {1}
+Vous	You	Sie	Usted	Tu
+Traduction	Translation	Übersetzung	Traducción	Traduzione
+Outils	Tools	Werkzeuge	Herramientas	Strumenti
+Options	Options	Optionen	Opciones	Opzioni
+Historique	History	Verlauf	Historial	Cronologia
+Historique des conversations	Conversation history	Gesprächsverlauf	Historial de conversaciones	Cronologia delle conversazioni
+Rechercher dans l’historique	Search history	Verlauf durchsuchen	Buscar en el historial	Cerca nella cronologia
+Ouvrir la conversation	Open conversation	Gespräch öffnen	Abrir conversación	Apri conversazione
+Projet avancé	Advanced project	Erweitertes Projekt	Proyecto avanzado	Progetto avanzato
+Retour au chat	Back to chat	Zurück zum Chat	Volver al chat	Torna alla chat
+Profil de programmation	Programming profile	Programmierprofil	Perfil de programación	Profilo di programmazione
+Rapide	Fast	Schnell	Rápido	Rapido
+Équilibré	Balanced	Ausgewogen	Equilibrado	Bilanciato
+Code approfondi	Deep code	Vertiefter Code	Código avanzado	Codice approfondito
+Continuer	Continue	Fortsetzen	Continuar	Continua
+Limite de génération atteinte. Vous pouvez continuer.	Generation limit reached. You can continue.	Generierungslimit erreicht. Sie können fortfahren.	Límite de generación alcanzado. Puede continuar.	Limite di generazione raggiunto. Puoi continuare.
+Contexte partiel	Partial context	Teilkontext	Contexto parcial	Contesto parziale
+Posez une question de programmation…	Ask a programming question…	Stellen Sie eine Programmierfrage…	Haga una pregunta de programación…	Fai una domanda di programmazione…
+Poursuis la réponse depuis ce dernier passage, sans répéter la partie déjà reçue.	Continue the answer from this final passage, without repeating the part already received.	Setze die Antwort ab diesem letzten Abschnitt fort, ohne den erhaltenen Teil zu wiederholen.	Continúa la respuesta desde este último fragmento, sin repetir la parte ya recibida.	Continua la risposta da questo ultimo passaggio, senza ripetere la parte già ricevuta.
+Joindre un fichier	Attach file	Datei anhängen	Adjuntar archivo	Allega file
+Fichiers de code	Code files	Codedateien	Archivos de código	File di codice
+Pièces jointes	Attachments	Anhänge	Archivos adjuntos	Allegati
+Retirer la pièce jointe	Remove attachment	Anhang entfernen	Quitar archivo adjunto	Rimuovi allegato
+Enregistrer le code	Save code	Code speichern	Guardar código	Salva codice
+Code copié.	Code copied.	Code kopiert.	Código copiado.	Codice copiato.
+Impossible d’enregistrer le code.	Could not save code.	Code konnte nicht gespeichert werden.	No se pudo guardar el código.	Impossibile salvare il codice.
+Comparer une correction	Compare a correction	Korrektur vergleichen	Comparar una corrección	Confronta una correzione
+Joignez un fichier et obtenez un bloc de code pour comparer.	Attach a file and obtain a code block to compare.	Hängen Sie eine Datei an und erzeugen Sie einen Codeblock zum Vergleichen.	Adjunte un archivo y obtenga un bloque de código para comparar.	Allega un file e ottieni un blocco di codice da confrontare.
+Fichier avant correction	File before correction	Datei vor der Korrektur	Archivo antes de la corrección	File prima della correzione
+Bloc de code après correction	Code block after correction	Codeblock nach der Korrektur	Bloque de código después de la corrección	Blocco di codice dopo la correzione
+Vérifier un fichier	Check a file	Datei prüfen	Verificar un archivo	Verifica un file
+Joignez un fichier à vérifier.	Attach a file to check.	Hängen Sie eine zu prüfende Datei an.	Adjunte un archivo para verificar.	Allega un file da verificare.
+Fichier à vérifier	File to check	Zu prüfende Datei	Archivo para verificar	File da verificare
+Type de vérification	Check type	Prüfungsart	Tipo de verificación	Tipo di verifica
+Analyser ce résultat	Analyze this result	Dieses Ergebnis analysieren	Analizar este resultado	Analizza questo risultato
+Explique ce résultat de vérification et propose une correction si nécessaire.	Explain this check result and suggest a correction if needed.	Erkläre dieses Prüfergebnis und schlage bei Bedarf eine Korrektur vor.	Explica este resultado de verificación y propone una corrección si es necesario.	Spiega questo risultato di verifica e proponi una correzione se necessario.
+Compilateur C/C++ indisponible.	C/C++ compiler unavailable.	C/C++-Compiler nicht verfügbar.	Compilador C/C++ no disponible.	Compilatore C/C++ non disponibile.
+Options de programmation	Programming options	Programmieroptionen	Opciones de programación	Opzioni di programmazione
+Résidence du modèle (secondes)	Model residence (seconds)	Modellresidenz (Sekunden)	Residencia del modelo (segundos)	Residenza del modello (secondi)
+0 libère le modèle après chaque demande. Le préchargement reste facultatif.	0 unloads the model after each request. Preloading is optional.	0 entlädt das Modell nach jeder Anfrage. Vorladen ist optional.	0 descarga el modelo después de cada solicitud. La precarga es opcional.	0 libera il modello dopo ogni richiesta. Il precaricamento è facoltativo.
+Précharger à l’ouverture de Programmation	Preload when Programming opens	Beim Öffnen der Programmierung vorladen	Precargar al abrir Programación	Precarica all’apertura di Programmazione
+Conserver l’historique local	Keep local history	Lokalen Verlauf speichern	Conservar el historial local	Conserva la cronologia locale
+Historique illisible. Le fichier local est conservé.	History unreadable. The local file is preserved.	Verlauf nicht lesbar. Die lokale Datei bleibt erhalten.	Historial ilegible. Se conserva el archivo local.	Cronologia illeggibile. Il file locale è conservato.
+Impossible d’enregistrer l’historique local.	Could not save local history.	Lokaler Verlauf konnte nicht gespeichert werden.	No se pudo guardar el historial local.	Impossibile salvare la cronologia locale.
+Fonction disponible avec Ollama.	Available with Ollama.	Mit Ollama verfügbar.	Función disponible con Ollama.	Funzione disponibile con Ollama.
+Un autre modèle est chargé. Libérez-le avant le préchargement.	Another model is loaded. Unload it before preloading.	Ein anderes Modell ist geladen. Entladen Sie es vor dem Vorladen.	Hay otro modelo cargado. Libérelo antes de precargar.	È caricato un altro modello. Liberalo prima del precaricamento.
+Précharger le modèle	Preload model	Modell vorladen	Precargar modelo	Precarica modello
+Libérer le modèle	Unload model	Modell entladen	Liberar modelo	Libera modello
+Préchargement en cours	Preloading	Vorladen läuft	Precargando	Precaricamento in corso
+Libération en cours	Unloading	Entladen läuft	Liberando	Rilascio in corso
+Modèle préchargé.	Model preloaded.	Modell vorgeladen.	Modelo precargado.	Modello precaricato.
+Modèle libéré.	Model unloaded.	Modell entladen.	Modelo liberado.	Modello liberato.
+Résidence non confirmée.	Residence unconfirmed.	Residenz nicht bestätigt.	Residencia no confirmada.	Residenza non confermata.
+Résidence Ollama · {0:N1} Gio en VRAM sur {1:N1} Gio · {2:N1} %	Ollama residence · {0:N1} GiB in VRAM of {1:N1} GiB · {2:N1} %	Ollama-Residenz · {0:N1} GiB im VRAM von {1:N1} GiB · {2:N1} %	Residencia Ollama · {0:N1} GiB en VRAM de {1:N1} GiB · {2:N1} %	Residenza Ollama · {0:N1} GiB in VRAM su {1:N1} GiB · {2:N1} %
+Version du fournisseur · {0}	Provider version · {0}	Anbieterversion · {0}	Versión del proveedor · {0}	Versione del fornitore · {0}
+{0} · pilote {1} · VRAM {2} / {3} Mio · libre {4} Mio · charge GPU {5} %	{0} · driver {1} · VRAM {2} / {3} MiB · free {4} MiB · GPU utilization {5} %	{0} · Treiber {1} · VRAM {2} / {3} MiB · frei {4} MiB · GPU-Auslastung {5} %	{0} · controlador {1} · VRAM {2} / {3} MiB · libre {4} MiB · carga GPU {5} %	{0} · driver {1} · VRAM {2} / {3} MiB · libera {4} MiB · carico GPU {5} %
+Relevé NVIDIA instantané, toutes applications confondues.	Instantaneous NVIDIA reading across all applications.	Momentane NVIDIA-Messung aller Anwendungen.	Lectura instantánea de NVIDIA de todas las aplicaciones.	Misurazione NVIDIA istantanea di tutte le applicazioni.
+Dernière demande de programmation	Last programming request	Letzte Programmieranfrage	Última solicitud de programación	Ultima richiesta di programmazione
+{0} · contexte {1} · état {2}	{0} · context {1} · status {2}	{0} · Kontext {1} · Status {2}	{0} · contexto {1} · estado {2}	{0} · contesto {1} · stato {2}
+Premier texte reçu · {0} ms · premier rendu UI · {1} ms · durée totale · {2} ms	First text received · {0} ms · first UI render · {1} ms · total duration · {2} ms	Erster Text empfangen · {0} ms · erste UI-Darstellung · {1} ms · Gesamtdauer · {2} ms	Primer texto recibido · {0} ms · primer renderizado UI · {1} ms · duración total · {2} ms	Primo testo ricevuto · {0} ms · primo rendering UI · {1} ms · durata totale · {2} ms
+Chargement · {0} ms · prompt · {1} ms · génération · {2} ms · moteur · {3} ms	Loading · {0} ms · prompt · {1} ms · generation · {2} ms · engine · {3} ms	Laden · {0} ms · Prompt · {1} ms · Generierung · {2} ms · Engine · {3} ms	Carga · {0} ms · prompt · {1} ms · generación · {2} ms · motor · {3} ms	Caricamento · {0} ms · prompt · {1} ms · generazione · {2} ms · motore · {3} ms
+Tokens entrée/sortie · {0}/{1} · génération · {2} tokens/s	Input/output tokens · {0}/{1} · generation · {2} tokens/s	Eingabe-/Ausgabetokens · {0}/{1} · Generierung · {2} Tokens/s	Tokens de entrada/salida · {0}/{1} · generación · {2} tokens/s	Token ingresso/uscita · {0}/{1} · generazione · {2} token/s
+Rendus UI · {0} · temps cumulé de construction · {1} ms	UI renders · {0} · cumulative construction time · {1} ms	UI-Darstellungen · {0} · kumulierte Aufbauzeit · {1} ms	Renderizados UI · {0} · tiempo acumulado de construcción · {1} ms	Rendering UI · {0} · tempo cumulato di costruzione · {1} ms
+Les temps UI mesurent la construction du contenu, pas le rafraîchissement physique de l’écran.	UI times measure content construction, not physical screen refresh.	UI-Zeiten messen den Inhaltsaufbau, nicht die physische Bildschirmaktualisierung.	Los tiempos de UI miden la construcción del contenido, no el refresco físico de la pantalla.	I tempi UI misurano la costruzione del contenuto, non il refresh fisico dello schermo.
+Assistant de développement · Code, explications et solutions	Development assistant · Code, explanations and solutions	Entwicklungsassistent · Code, Erklärungen und Lösungen	Asistente de desarrollo · Código, explicaciones y soluciones	Assistente di sviluppo · Codice, spiegazioni e soluzioni
+Code enregistré.	Code saved.	Code gespeichert.	Código guardado.	Codice salvato.
+Aucune vérification exécutée. Nouvel appel demandé.	No check executed. Another tool call requested.	Keine Prüfung ausgeführt. Erneuter Aufruf angefordert.	No se ejecutó ninguna verificación. Se solicitó otra llamada.	Nessuna verifica eseguita. Richiesta una nuova chiamata.
+Aucune vérification exécutée.	No check executed.	Keine Prüfung ausgeführt.	No se ejecutó ninguna verificación.	Nessuna verifica eseguita.
+Vérifications exécutées {0}	Checks executed {0}	Ausgeführte Prüfungen {0}	Verificaciones ejecutadas {0}	Verifiche eseguite {0}

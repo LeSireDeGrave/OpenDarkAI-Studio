@@ -8,7 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Content Remove="clients/**/*;tests/**/*;Studio/**/*;NuGet.Config" />
-    <Compile Remove="Studio/**/*" />
+    <Compile Remove="Studio/**/*;tests/**/*;.qualification-chat-programming/**/*" />
     <None Remove="Studio/**/*" />
   </ItemGroup>
 </Project>

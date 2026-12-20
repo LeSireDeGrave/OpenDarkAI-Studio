@@ -23,7 +23,7 @@ internal sealed partial class StudioWindow
         }, caption);
         ToolTip.SetTip(button, Ui.T(caption switch
         {
-            "Envoyer" => "Envoyer la demande — Ctrl+Entrée",
+            "Envoyer" => "Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne",
             "Arrêter" => "Arrêter cette demande",
             "Corriger" => "Corriger l’orthographe et la grammaire",
             "Reformuler" => "Reformuler le texte",
@@ -67,7 +67,7 @@ internal sealed partial class StudioWindow
             "Arrêter" => "M6,4 H18 Q20,4 20,6 V18 Q20,20 18,20 H6 Q4,20 4,18 V6 Q4,4 6,4 Z",
             "Corriger" => "M2,12 L6,3 L10,12 M4,9 H8 M14,3 H18 Q22,3 21,6 Q21,8 18,8 H14 V3 M14,8 H19 Q22,8 22,10 Q22,12 19,12 H14 Z M7,18 L10,21 L17,15",
             "Reformuler" => "M13,21 H5 Q3,21 3,19 V5 Q3,3 5,3 H13 L17,7 V9 M12,3 V8 H17 M12,20 L13,16 L20,9 L23,12 L16,19 Z",
-            "Traduire" => "M2,5 H13 M7,2 V5 M4,8 Q7,13 12,15 M11,5 Q11,12 2,16 M13,21 L17.5,11 L22,21 M15,18 H20",
+            "Traduire" or "Traduction" => "M2,5 H13 M7,2 V5 M4,8 Q7,13 12,15 M11,5 Q11,12 2,16 M13,21 L17.5,11 L22,21 M15,18 H20",
             "Synthèse" => "M3,5 H21 M3,10 H21 M3,15 H14 M3,20 H10 M17,17 L20,20 L23,17",
             "Copier" or "Copier les informations de version" => "M8,3 H4 Q2,3 2,5 V15 M9,8 H19 Q21,8 21,10 V20 Q21,22 19,22 H9 Q7,22 7,20 V10 Q7,8 9,8 Z",
             "Nouvelle conversation" => "M3,4 H21 V17 H9 L3,21 Z M8,10 H16 M12,6 V14",
@@ -78,6 +78,12 @@ internal sealed partial class StudioWindow
             "Conversation" => "M3,4 H21 V17 H9 L3,21 Z M7,9 H17 M7,13 H14",
             "Travail sur un texte" => "M5,3 H15 L19,7 V21 H5 Z M14,3 V8 H19 M8,12 H16 M8,16 H16",
             "Assistant" or "Tester une réponse" or "Réponse à partir des documents" => "M3,4 H21 V17 H9 L3,21 Z M7,9 H17 M7,13 H14",
+            "Programmation" or "Projet avancé" => "M8,5 L2,12 L8,19 M16,5 L22,12 L16,19 M14,3 L10,21",
+            "Joindre un fichier" => "M8,13 L15,6 Q18,3 21,6 Q23,9 20,12 L10,22 Q5,26 2,21 Q0,18 3,15 L14,4 M8,16 L17,7",
+            "Options" => "M4,5 H20 M4,12 H20 M4,19 H20 M8,2 V8 M16,9 V15 M9,16 V22",
+            "Historique" => "M12,4 A8,8 0 1 1 4,12 M4,4 V12 H12 M12,7 V12 L16,15",
+            "Continuer" => "M3,12 H20 M15,7 L20,12 L15,17",
+            "IA locale" => "M3,5 Q12,1 21,5 V19 Q12,23 3,19 Z M3,5 Q12,9 21,5 M3,12 Q12,16 21,12",
             "Documents" or "Licences" => "M5,3 H15 L19,7 V21 H5 Z M14,3 V8 H19 M8,12 H16 M8,16 H16",
             "Paramètres" => "M3,5 H21 M3,12 H21 M3,19 H21 M8,2 V8 M16,9 V15 M10,16 V22",
             "Lancer la synthèse" or "Démarrer le fournisseur" or "Tester sur ce PC" => "M6,3 L21,12 L6,21 Z",

@@ -117,7 +117,7 @@ app.MapPost("/v1/local-ai/probe", async (HttpContext http) =>
                     catch (Exception e) when (e is ApiFault { Code: not "provider_authentication" } or
                         JsonException or KeyNotFoundException or InvalidOperationException)
                     { options = new([], null, false); }
-                    found.Add(new(model, options));
+                    found.Add(new(model, options, Context: options.ContextLength));
                 }
                 models = [.. found];
             }
@@ -152,6 +152,7 @@ app.MapPost("/v1/chat", async (HttpContext http) =>
     var thinking = req.Thinking ?? "off";
     var temperature = req.Temperature ?? 0;
     if (context is < 1024 or > 32768 || limit < 1 || limit > Math.Min(context / 2, 4096) ||
+        req.KeepAliveSeconds is < 0 or > 1800 ||
         thinking is not ("off" or "on" or "hidden") || !ValidLanguage(language) || !double.IsFinite(temperature) ||
         temperature is < 0 or > 1.5 ||
         req.System?.Length > 4_000 || req.Messages is not { Length: > 0 and <= 32 } ||
@@ -170,7 +171,7 @@ app.MapPost("/v1/chat", async (HttpContext http) =>
         http.Response.ContentType = "application/x-ndjson";
         var text = new StringBuilder();
         var stopwatch = Stopwatch.StartNew();
-        await foreach (var delta in provider.Chat(model.Name, messages, thinking != "off", context, limit, req.Schema, temperature, token))
+        await foreach (var delta in provider.Chat(model.Name, messages, thinking != "off", context, limit, req.Schema, temperature, token, req.KeepAliveSeconds))
         {
             if (req.Schema is not null && delta.Content is { } content)
             {
