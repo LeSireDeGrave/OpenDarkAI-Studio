@@ -50,16 +50,20 @@ La fiche du modèle affiche les caractéristiques détectées et les mesures d'u
 
 ## Installation Windows
 
-**[Télécharger OpenDarkAI Studio v1.0.0 — Windows x64](https://github.com/LeSireDeGrave/OpenDarkAI-Studio/releases/download/v1.0.0/OpenDarkAI-Studio-v1.0.0-Windows-x64.zip)**
+**[Télécharger l’installateur Windows x64 v1.0.0 (recommandé)](https://github.com/LeSireDeGrave/OpenDarkAI-Studio/releases/download/v1.0.0/OpenDarkAI-Studio-Setup-v1.0.0.exe)**
 
-1. Téléchargez l'archive et extrayez-la dans un dossier de votre choix.
+[Télécharger la version portable ZIP](https://github.com/LeSireDeGrave/OpenDarkAI-Studio/releases/download/v1.0.0/OpenDarkAI-Studio-v1.0.0-Windows-x64.zip)
+
+1. Téléchargez et lancez l’installateur, puis choisissez votre dossier d’installation. Pour la version portable, extrayez tous les fichiers du ZIP dans un dossier de votre choix.
 2. Installez ou démarrez [Ollama](https://ollama.com/) sur votre ordinateur.
-3. Double-cliquez sur `OpenDarkAI.Studio.exe` dans le dossier extrait.
+3. Lancez OpenDarkAI Studio depuis le menu Démarrer ou double-cliquez sur `OpenDarkAI.Studio.exe` dans le dossier portable.
 4. Dans **Paramètres → IA locale**, choisissez un modèle de conversation et, pour la recherche documentaire, un modèle d'embeddings déjà installé.
 
-L'archive Windows x64 inclut le runtime .NET et les bibliothèques nécessaires. Les modèles IA et Ollama sont installés séparément. La mémoire nécessaire dépend du modèle et du contexte choisi. Le modèle `qwen3.5:9b` est utilisé dans les exemples de la galerie.
+Les deux distributions Windows x64 incluent le runtime .NET et les bibliothèques nécessaires. L’installateur ajoute le logiciel pour l’utilisateur courant et propose un raccourci Bureau facultatif. La désinstallation se fait depuis les paramètres Windows, avec conservation des préférences et de l’historique local. Le Setup n’est pas signé numériquement et Windows SmartScreen peut afficher un avertissement.
 
-[Versions disponibles et empreintes SHA-256](https://github.com/LeSireDeGrave/OpenDarkAI-Studio/releases) · [Guide de compilation](DEMARRAGE-STUDIO.md)
+Les modèles IA et Ollama sont installés séparément. La mémoire nécessaire dépend du modèle et du contexte choisi. Le modèle `qwen3.5:9b` est utilisé dans les exemples de la galerie.
+
+[Versions disponibles et empreintes SHA-256](https://github.com/LeSireDeGrave/OpenDarkAI-Studio/releases) · [Guide de compilation](DEMARRAGE-STUDIO.md) · [Installateur et licence Inno Setup](installer/README.md)
 
 ## Documentation et limites
 
