@@ -19,7 +19,6 @@ internal sealed partial class StudioWindow
         var button = Action(PcAdviceTitle);
         var caption = ActionCaption(button, PcAdviceTitle);
         if (followAppearance) toolCaptions.Add(caption);
-        else caption.IsVisible = appearance.ActionLabels;
         button.Click += async (_, _) => await ShowPcAdvice(owner, selection(), selector);
         return button;
     }

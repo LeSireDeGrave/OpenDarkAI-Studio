@@ -90,7 +90,12 @@ function Send-Text($Text,$Action='Envoyer'){
  Confirm-Text 'Réponse terminée|Proposition à relire|Sortie incomplète' 120
  $result=(Value 'Réponse ou proposition').Current.Value
  if([string]::IsNullOrWhiteSpace($result) -or (Value 'Votre texte').Current.Value -ne $Text){throw 'Réponse vide ou saisie modifiée'}
- if($Action -eq 'Corriger' -and (Value 'Texte original').Current.Value -ne $Text){throw 'Original différent'}
+ if($Action -eq 'Corriger'){
+  $original=(Find 'Texte original').GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern)
+  $original.Expand()
+  Wait-Until {Find 'Texte original' $edit} 'Original indisponible' 5
+  if((Value 'Texte original').Current.Value -ne $Text){throw 'Original différent'}
+ }
  "Action=$Action Source=$Text Result=$result"
 }
 if ($Dpi96) {
@@ -143,7 +148,6 @@ try{
 }finally{
  if($clipboard){[Windows.Forms.Clipboard]::SetDataObject($clipboard,$true)}else{[Windows.Forms.Clipboard]::Clear()}
 }
-Click 'Travail sur un texte'
 foreach($sample in 'jeanbon','salutasion','il avez','Les enfant regardes les oiseau. La bibliotèque municipale prête des livres.'){Send-Text $sample 'Corriger'}
 if($Night){
  $combo=Find 'Modèle conversationnel' ([Windows.Automation.ControlType]::ComboBox)
@@ -153,7 +157,6 @@ if($Night){
  Save-Window 'Studio-BleuNuit-Assistant.png'
  $popup.Collapse()
 }else{Save-Window 'Studio-Assistant.png'}
-Click 'Conversation'
 Set-Value 'Votre texte' 'Écris 5 000 mots et cesse seulement à la limite du modèle.'
 Click 'Envoyer'
 Wait-Until {(Find 'Arrêter' $button).Current.IsEnabled} 'Aucun traitement annulable' 5
@@ -163,6 +166,8 @@ Send-Text 'Écris une courte salutation en français.'
 'Annulation et reprise réussies'
 }
 Click 'Documents'
+$prepare=Find 'Coller ou modifier un texte'
+$prepare.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
 if (!$ConflictsOnly) {
 Wait-Until {Find 'Titre du document' $edit} 'Page Documents absente' 10
 Set-Value 'Titre du document' 'Atelier fictif'
@@ -172,7 +177,7 @@ Confirm-Text 'Document indexé : Atelier fictif'
 Set-Value 'Question aux documents' 'réparer les freins de vélos'
 Click 'Rechercher'
 Confirm-Text 'passage\(s\)' 40
-$candidate=All | Where-Object {$_.Current.ControlType -eq [Windows.Automation.ControlType]::ListItem -and $_.Current.Name -like 'Atelier fictif*v1*position*'} | Select-Object -First 1
+$candidate=All | Where-Object {$_.Current.ControlType -eq [Windows.Automation.ControlType]::ListItem -and $_.Current.Name -like 'Atelier fictif*freins*'} | Select-Object -First 1
 if(!$candidate){throw 'Citation introuvable'}
 $candidate.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
 Confirm-Text 'Correspondance confirmée avec l.index' 12

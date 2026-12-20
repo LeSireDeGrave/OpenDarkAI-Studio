@@ -1,0 +1,268 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Net.Sockets;
+using System.Reflection;
+using System.Runtime.Loader;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Studio;
+
+Console.OutputEncoding = Encoding.UTF8;
+var release = Path.GetFullPath(args[0]);
+var corpus = JsonSerializer.Deserialize<Case[]>(File.ReadAllText(args[1]), Wire.Options)!;
+var model = args[2];
+var machine = args[3];
+var output = args[4];
+using var core = await Core.Start(release);
+var host = new HeadlessSummary(core);
+Audit.Load(release);
+using var stream = new StreamWriter(output, append: false, new UTF8Encoding(false)) { AutoFlush = true };
+foreach (var entry in corpus)
+{
+    var source = entry.Source ?? string.Join("\n\n", entry.Sections!);
+    Audit.Reset();
+    var watch = Stopwatch.StartNew();
+    var result = await host.Execute(entry.Title, source, model);
+    watch.Stop();
+    var references = result.Written?.Sources ?? result.Faithful;
+    var coverageEnd = result.Written is null ? result.ExtractEnd : result.WrittenEnd;
+    var incomplete = SummaryFidelity.IsIncomplete(coverageEnd, source.Length, result.Required, references);
+    var faithfulIncomplete = SummaryFidelity.IsIncomplete(result.ExtractEnd, source.Length, result.Required, result.Faithful);
+    var essentialMissing = result.Required.Except(references).ToArray();
+    if (references.Any(passage => !source.AsSpan(passage.Start, passage.Text.Length).SequenceEqual(passage.Text)))
+        throw new InvalidOperationException("Référence hors source, " + entry.Id);
+    var value = result.Written?.Text ?? string.Join("\n\n", result.Faithful.Select(passage => passage.Text));
+    var mode = result.Written is null ? "extractif" : result.FaithfulPortions > 0 ? "mixte" : "rédigé";
+    await stream.WriteLineAsync(JsonSerializer.Serialize(new
+    {
+        entry.Id, entry.Title, machine, model, context = 4096, sourceLength = source.Length,
+        resultLength = value.Length, reductionPercent = Math.Round(100d * (source.Length - value.Length) / source.Length, 2),
+        elapsedMs = Math.Round(watch.Elapsed.TotalMilliseconds, 2), mode,
+        correctionAttempts = Audit.Portions.Sum(portion => portion.Attempts.Count(attempt => attempt.Number > 1)),
+        coverageEnd, incomplete, faithfulIncomplete, result.Required, essentialMissing,
+        result.FaithfulPortions, result.Notice, final = value, references, portions = Audit.Portions
+    }, Wire.Options));
+    Console.WriteLine($"{entry.Id}: {mode}, {watch.Elapsed.TotalMilliseconds:F0} ms, {Audit.Portions.Count} portion(s)");
+}
+
+internal sealed record Case(string Id, string Title, string? Source, string[]? Sections);
+internal sealed record Settings(string Model, string Language = "fr", int Context = 4096);
+internal sealed record LocalTarget(string Provider = "ollama-local", string Endpoint = "http://127.0.0.1:11434", string? ApiToken = null);
+internal sealed record Message(string Role, string Content);
+internal sealed class ServiceError(string code) : Exception(code);
+internal static class Ui
+{
+    internal static string T(string value) => value;
+    internal static string F(string value, params object[] args) => string.Format(CultureInfo.GetCultureInfo("fr-FR"), value, args);
+}
+internal static class Wire
+{
+    internal static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
+    { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+}
+
+internal sealed class Core : IDisposable
+{
+    private readonly Process process;
+    private readonly HttpClient client;
+
+    private Core(Process process, int port, string secret)
+    {
+        this.process = process;
+        client = new HttpClient(new HttpClientHandler { UseProxy = false }) { BaseAddress = new Uri($"http://127.0.0.1:{port}/") };
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", secret);
+    }
+
+    internal static async Task<Core> Start(string release)
+    {
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        listener.Stop();
+        var secret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        var start = new ProcessStartInfo("dotnet")
+        {
+            UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
+            WorkingDirectory = Environment.CurrentDirectory
+        };
+        start.ArgumentList.Add(Path.Join(release, "OpenDarkAI.Core.dll"));
+        start.ArgumentList.Add("--stop-on-stdin");
+        start.Environment["ODAI_PORT"] = port.ToString(CultureInfo.InvariantCulture);
+        start.Environment["ODAI_CLIENTS"] = JsonSerializer.Serialize(new Dictionary<string, string> { ["qualification004"] = secret });
+        start.Environment["ODAI_CONCURRENCY"] = "1";
+        var process = Process.Start(start) ?? throw new InvalidOperationException("Core indisponible.");
+        var core = new Core(process, port, secret);
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            await core.Ensure(timeout.Token);
+            return core;
+        }
+        catch { core.Dispose(); throw; }
+    }
+
+    internal async Task Ensure(CancellationToken token)
+    {
+        while (!process.HasExited)
+        {
+            try
+            {
+                using var response = await Send(HttpMethod.Get, "v1/instance", null, null, token);
+                return;
+            }
+            catch (HttpRequestException) { await Task.Delay(100, token); }
+        }
+        throw new ServiceError("core_unavailable");
+    }
+
+    internal async Task<HttpResponseMessage> Send(HttpMethod method, string path, object? body, Guid? id, CancellationToken token)
+    {
+        using var request = new HttpRequestMessage(method, path);
+        if (body is not null) request.Content = JsonContent.Create(body, options: Wire.Options);
+        if (id is not null) request.Headers.TryAddWithoutValidation("X-Request-Id", id.ToString());
+        var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
+        if (response.IsSuccessStatusCode) return response;
+        using (response)
+        {
+            using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(token));
+            throw new ServiceError(problem.RootElement.TryGetProperty("code", out var code) ? code.GetString()! : $"HTTP {(int)response.StatusCode}");
+        }
+    }
+
+    public void Dispose()
+    {
+        if (!process.HasExited)
+        {
+            try { process.StandardInput.WriteLine(); } catch (IOException) { }
+            if (!process.WaitForExit(5500)) { process.Kill(); process.WaitForExit(); }
+        }
+        client.Dispose();
+        process.Dispose();
+    }
+}
+
+internal sealed record Portion(int Number, SummaryPassage[] Source, SummaryPassage[] Sent, List<Attempt> Attempts);
+internal sealed class Attempt(int number, SummaryMismatch retryReason, string system, string input)
+{
+    public int Number { get; } = number;
+    public string RetryReason { get; } = retryReason.ToString();
+    public string System { get; } = system;
+    public string Input { get; } = input;
+    public string? RawCandidate { get; set; }
+    public string? Candidate { get; set; }
+    public string? StopReason { get; set; }
+    public string? Verdict { get; set; }
+    public string? Error { get; set; }
+    public double RequestMs { get; set; }
+    public double? CoreMs { get; set; }
+    public JsonElement? ModelMetrics { get; set; }
+    public JsonElement? Detail { get; set; }
+    private readonly Stopwatch watch = Stopwatch.StartNew();
+    internal void Finish() { watch.Stop(); RequestMs = Math.Round(watch.Elapsed.TotalMilliseconds, 2); }
+}
+
+internal static class Audit
+{
+    private const BindingFlags Internal = BindingFlags.Static | BindingFlags.NonPublic;
+    private static MethodInfo installedReview = null!;
+    private static ConstructorInfo installedPassage = null!;
+    private static Type installedPassageType = null!;
+    internal static List<Portion> Portions { get; private set; } = [];
+    private static Attempt Current => Portions[^1].Attempts[^1];
+
+    internal static void Load(string release)
+    {
+        var installed = AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Join(release, "OpenDarkAI.Studio.dll"));
+        installedReview = installed.GetType("Studio.SummaryFidelity", true)!.GetMethod("Review", Internal)!;
+        installedPassageType = installed.GetType("Studio.SummaryPassage", true)!;
+        installedPassage = installedPassageType.GetConstructor([typeof(int), typeof(string)])!;
+    }
+
+    internal static void Reset() => Portions = [];
+    internal static void Portion(int number, SummaryPassage[] source, SummaryPassage[] sent) => Portions.Add(new(number, source, sent, []));
+    internal static void Request(SummaryMismatch mismatch, string system, string input)
+    {
+        var attempts = Portions[^1].Attempts;
+        attempts.Add(new(attempts.Count + 1, mismatch, system, input));
+    }
+
+    internal static void Frame(JsonElement item)
+    {
+        switch (item.GetProperty("type").GetString())
+        {
+            case "error": Current.Error = item.GetProperty("code").GetString(); break;
+            case "structured":
+                if (item.GetProperty("value").TryGetProperty("summary", out var summary) && summary.ValueKind == JsonValueKind.String)
+                    Current.RawCandidate = summary.GetString();
+                break;
+            case "done":
+                Current.StopReason = item.GetProperty("reason").GetString();
+                if (item.TryGetProperty("executionMs", out var execution)) Current.CoreMs = execution.GetDouble();
+                if (item.TryGetProperty("metrics", out var metrics)) Current.ModelMetrics = metrics.Clone();
+                Current.Finish();
+                break;
+        }
+    }
+
+    internal static void Failure(string code)
+    {
+        if (Portions.Count == 0 || Portions[^1].Attempts.Count == 0) return;
+        Current.Error ??= code;
+        Current.Finish();
+    }
+
+    internal static SummaryMismatch Review(string draft, SummaryPassage[] source, CancellationToken token,
+        out ReviewedSummary? result, string language, bool allowVerbatim = false)
+    {
+        var spans = Array.CreateInstance(installedPassageType, source.Length);
+        for (var index = 0; index < source.Length; index++)
+            spans.SetValue(installedPassage.Invoke([source[index].Start, source[index].Text]), index);
+        object?[] parameters = [draft, spans, token, null, allowVerbatim, language];
+        var sourceFacts = source.Select(Describe).ToArray();
+        var candidateFacts = Summary.Passages(draft.Trim(), token).Select(Describe).ToArray();
+        var mismatch = Enum.Parse<SummaryMismatch>(installedReview.Invoke(null, parameters)!.ToString()!);
+        Current.Candidate = draft;
+        Current.Verdict = mismatch.ToString();
+        if (mismatch != SummaryMismatch.None)
+            Current.Detail = JsonSerializer.SerializeToElement(new { sourceFacts, candidateFacts }, Wire.Options);
+        result = null;
+        if (parameters[3] is { } reviewed)
+        {
+            var type = reviewed.GetType();
+            var text = (string)type.GetProperty("Text")!.GetValue(reviewed)!;
+            var sources = (Array)type.GetProperty("Sources")!.GetValue(reviewed)!;
+            result = new ReviewedSummary(text, sources.Cast<object>().Select(passage => new SummaryPassage(
+                (int)installedPassageType.GetProperty("Start")!.GetValue(passage)!,
+                (string)installedPassageType.GetProperty("Text")!.GetValue(passage)!)).ToArray(),
+                (HashSet<string>)type.GetProperty("RequiredClaims")!.GetValue(reviewed)!);
+        }
+        return mismatch;
+    }
+
+    private static object Describe(SummaryPassage passage)
+    {
+        var releasePassage = installedPassage.Invoke([passage.Start, passage.Text]);
+        var fidelity = installedReview.DeclaringType!;
+        var facts = fidelity.GetMethod("Describe", Internal)!.Invoke(null, [releasePassage])!;
+        var type = facts.GetType();
+        return new
+        {
+            passage, values = type.GetProperty("Values")!.GetValue(facts),
+            rules = type.GetProperty("Rules")!.GetValue(facts)!.ToString(),
+            qualifiers = type.GetProperty("Qualifiers")!.GetValue(facts),
+            measures = type.GetProperty("Measures")!.GetValue(facts),
+            nuances = type.GetProperty("Nuances")!.GetValue(facts)
+        };
+    }
+
+    internal static void MissingRequired()
+    {
+        Current.Verdict = nameof(SummaryMismatch.Relations);
+        Current.Detail = JsonSerializer.SerializeToElement(new { rule = "required_passage_without_citation" }, Wire.Options);
+    }
+}

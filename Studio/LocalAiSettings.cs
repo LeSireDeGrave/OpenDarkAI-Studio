@@ -9,7 +9,8 @@ internal sealed record LocalAiSettings(
     string ChatProvider = "ollama-local", string? ChatModel = null,
     string EmbeddingProvider = "ollama-local", string? EmbeddingModel = "qwen3-embedding:0.6b",
     string OllamaAddress = LocalAddress.Ollama, string LmAddress = LocalAddress.LmStudio,
-    string? OllamaPath = null, string? LmPath = null, bool AutoStart = false)
+    string? OllamaPath = null, string? LmPath = null, bool AutoStart = false,
+    string? CorrectionModel = null, string? OllamaModelsDirectory = null)
 {
     internal const string Ollama = "ollama-local", LmStudio = "lm-studio";
     private static string PathName => Path.Combine(StudioOptions.Root, "local-ai.json");
@@ -35,7 +36,8 @@ internal sealed record LocalAiSettings(
         provider == LmStudio ? LocalAddress.LmStudio : LocalAddress.Ollama, provider == LmStudio);
 }
 
-internal sealed record LocalProbe(string Provider, string Version, LocalModel[] Models, ResidentModel[]? Residents = null);
+internal sealed record LocalProbe(string Provider, string Version, LocalModel[] Models, ResidentModel[]? Residents = null,
+    int? OllamaTagCount = null);
 
 internal sealed record LocalInstallation(string? Path, bool InvalidSavedPath, bool ApplicationOpen);
 
@@ -107,7 +109,7 @@ internal static class LocalPrograms
         catch (IOException e) when ((e.HResult & 0xffff) is 32 or 33 or 11) { return null; }
     }
 
-    internal static async Task Start(string provider, string path, Uri address, CancellationToken token)
+    internal static async Task Start(string provider, string path, Uri address, CancellationToken token, string? modelsDirectory = null)
     {
         if (!Valid(provider, path)) throw new ServiceError("invalid_executable");
         var info = new ProcessStartInfo(path) { UseShellExecute = false, CreateNoWindow = true,
@@ -117,6 +119,7 @@ internal static class LocalPrograms
             info.ArgumentList.Add("serve");
             info.Environment["OLLAMA_HOST"] = address.Authority;
             info.Environment["OLLAMA_NO_CLOUD"] = "1";
+            if (modelsDirectory is not null) info.Environment["OLLAMA_MODELS"] = modelsDirectory;
         }
         else if (IsCli(path))
         {

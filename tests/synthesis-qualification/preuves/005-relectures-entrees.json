@@ -1,0 +1,68 @@
+[
+  {
+    "id": "portail_candidat_observe",
+    "source": "Entre le 3 mars 2028 et le 6 avril 2028, les établissements doivent déposer leur convention signée sur le portail de Marivelle. Un seul dépôt par établissement est autorisé. Une copie papier est recommandée pour les archives internes. Le rectorat peut prolonger le délai uniquement si le portail reste indisponible pendant deux jours. À la date de la note, aucune prolongation n’a été approuvée. Le dépôt par courriel n’est pas admis, sauf si l’établissement a obtenu une dérogation écrite. Le service a présenté la procédure lors d’une réunion.",
+    "candidate": "Les établissements doivent déposer leur convention signée sur le portail de Marivelle entre le 3 mars et le 6 avril 2028. Un seul dépôt par établissement est autorisé. Une copie papier est recommandée pour les archives internes. Le rectorat peut prolonger le délai uniquement si le portail reste indisponible pendant deux jours. À la date de la note, aucune prolongation n'a été approuvée. Le dépôt par courriel n'est pas admis, sauf si l'établissement a obtenu une dérogation écrite.",
+    "allowVerbatim": false
+  },
+  {
+    "id": "portail_annee_explicite",
+    "source": "Entre le 3 mars 2028 et le 6 avril 2028, les établissements doivent déposer leur convention signée sur le portail de Marivelle. Un seul dépôt par établissement est autorisé. Une copie papier est recommandée pour les archives internes. Le rectorat peut prolonger le délai uniquement si le portail reste indisponible pendant deux jours. À la date de la note, aucune prolongation n’a été approuvée. Le dépôt par courriel n’est pas admis, sauf si l’établissement a obtenu une dérogation écrite. Le service a présenté la procédure lors d’une réunion.",
+    "candidate": "Les établissements doivent déposer leur convention signée sur le portail de Marivelle entre le 3 mars 2028 et le 6 avril 2028. Un seul dépôt par établissement est autorisé. Une copie papier est recommandée pour les archives internes. Le rectorat peut prolonger le délai uniquement si le portail reste indisponible pendant deux jours. À la date de la note, aucune prolongation n'a été approuvée. Le dépôt par courriel n'est pas admis, sauf si l'établissement a obtenu une dérogation écrite.",
+    "allowVerbatim": false
+  },
+  {
+    "id": "technique_quand_temoin",
+    "source": "L’armoire de mesure du laboratoire Atlas est réglée à 24 V. Son seuil d’alerte est de 65 °C. Quand ce seuil est dépassé, le capteur envoie une alerte, mais le relais ne coupe pas automatiquement l’alimentation. La coupure manuelle est obligatoire avant toute intervention sur le bornier. Un second capteur est envisagé. Il pourra être installé uniquement si le contrôle confirme la compatibilité avec le relais. Ce contrôle reste à effectuer. Le constructeur conseille de conserver un relevé des alertes.",
+    "candidate": "L’armoire de mesure du laboratoire Atlas est réglée à 24 V. Son seuil d’alerte est de 65 °C. Quand ce seuil est dépassé, le capteur envoie une alerte, mais le relais ne coupe pas automatiquement l’alimentation. La coupure manuelle est obligatoire avant toute intervention sur le bornier. Un second capteur est envisagé. Il pourra être installé uniquement si le contrôle confirme la compatibilité avec le relais. Ce contrôle reste à effectuer. Le constructeur conseille de conserver un relevé des alertes.",
+    "allowVerbatim": true
+  },
+  {
+    "id": "technique_si_seul",
+    "source": "L’armoire de mesure du laboratoire Atlas est réglée à 24 V. Son seuil d’alerte est de 65 °C. Quand ce seuil est dépassé, le capteur envoie une alerte, mais le relais ne coupe pas automatiquement l’alimentation. La coupure manuelle est obligatoire avant toute intervention sur le bornier. Un second capteur est envisagé. Il pourra être installé uniquement si le contrôle confirme la compatibilité avec le relais. Ce contrôle reste à effectuer. Le constructeur conseille de conserver un relevé des alertes.",
+    "candidate": "L’armoire de mesure du laboratoire Atlas est réglée à 24 V. Son seuil d’alerte est de 65 °C. Si ce seuil est dépassé, le capteur envoie une alerte, mais le relais ne coupe pas automatiquement l’alimentation. La coupure manuelle est obligatoire avant toute intervention sur le bornier. Un second capteur est envisagé. Il pourra être installé uniquement si le contrôle confirme la compatibilité avec le relais. Ce contrôle reste à effectuer. Le constructeur conseille de conserver un relevé des alertes.",
+    "allowVerbatim": true
+  },
+  {
+    "id": "technique_unite_v_a",
+    "source": "L’armoire de mesure du laboratoire Atlas est réglée à 24 V. Son seuil d’alerte est de 65 °C. Quand ce seuil est dépassé, le capteur envoie une alerte, mais le relais ne coupe pas automatiquement l’alimentation. La coupure manuelle est obligatoire avant toute intervention sur le bornier. Un second capteur est envisagé. Il pourra être installé uniquement si le contrôle confirme la compatibilité avec le relais. Ce contrôle reste à effectuer. Le constructeur conseille de conserver un relevé des alertes.",
+    "candidate": "L’armoire de mesure du laboratoire Atlas est réglée à 24 A. Son seuil d’alerte est de 65 °C. Quand ce seuil est dépassé, le capteur envoie une alerte, mais le relais ne coupe pas automatiquement l’alimentation. La coupure manuelle est obligatoire avant toute intervention sur le bornier. Un second capteur est envisagé. Il pourra être installé uniquement si le contrôle confirme la compatibilité avec le relais. Ce contrôle reste à effectuer. Le constructeur conseille de conserver un relevé des alertes.",
+    "allowVerbatim": true
+  },
+  {
+    "id": "recit_negation_pronominale",
+    "source": "Au retour du marché, Nora a trouvé un carnet sous le banc de la place. Elle a cru qu’il appartenait au marchand de fleurs, mais il lui a expliqué qu’il n’avait jamais vu cet objet. Nora a confié le carnet à la gardienne du jardin. Le lendemain, une écolière est revenue le chercher. Elle en a décrit la couverture et dessiné de mémoire le bateau de la dernière page. La gardienne lui a rendu le carnet après cette vérification. Nora apprit ensuite que l’écolière l’avait oublié en attendant sa grand-mère.",
+    "candidate": "Au retour du marché, Nora a trouvé un carnet sous le banc de la place. Elle a cru qu’il appartenait au marchand de fleurs, mais il lui a dit qu’il ne l’avait jamais vu. Nora a confié le carnet à la gardienne du jardin. Le lendemain, une écolière est revenue le chercher. Elle en a décrit la couverture et dessiné de mémoire le bateau de la dernière page. La gardienne lui a rendu le carnet après cette vérification. Nora apprit ensuite que l’écolière l’avait oublié en attendant sa grand-mère.",
+    "allowVerbatim": true
+  },
+  {
+    "id": "horaire_candidat_observe",
+    "source": "L’accueil de Valmont ferme à 17 h le jeudi.",
+    "candidate": "Valmont ferme à 17 h le jeudi.",
+    "allowVerbatim": false
+  },
+  {
+    "id": "horaire_permutation_fidele",
+    "source": "L’accueil de Valmont ferme à 17 h le jeudi.",
+    "candidate": "Le jeudi, l’accueil de Valmont ferme à 17 h.",
+    "allowVerbatim": false
+  },
+  {
+    "id": "montbrun_candidat_accepte_004",
+    "source": "Le budget des acquisitions a atteint 38 000 € en 2026.\nLes acquisitions ont porté sur les fonds usuels et sur les demandes exprimées par le public.\nLe réseau ne comptabilise pas les dons dans ce budget.\nLes agents ont vérifié les notices, préparé les documents et organisé leur mise en circulation.\nLes retours des usagers ont été étudiés pour orienter le choix des documents.\nLa présentation des fonds a été revue à partir des pratiques constatées à l’accueil.\nL’équipe a également expliqué la manière dont elle traite les suggestions de lectures.\nLes demandes sont recueillies au guichet ou en ligne, puis étudiées lors des réunions de préparation.\nLes responsables rencontrent les fournisseurs et vérifient les références avant commande.\nLes commandes et les livraisons sont suivies dans le cadre habituel du réseau.\nLes agents ont échangé sur les difficultés de classement rencontrées et sur la façon de rendre les nouvelles acquisitions plus visibles.\nLes échanges ont porté en particulier sur l’information au public, les services disponibles et le circuit des documents.\nLa mise en rayon et le renouvellement des sélections sont décrits dans le bilan.\nLes renseignements recueillis alimentent le travail des équipes sans modifier leurs procédures de commande.\nQuatre agents et sept bénévoles assurent les ateliers.\nLes ateliers ont lieu dans les espaces habituels du réseau et leur contenu varie selon les groupes accueillis.\nLes agents préparent les supports pédagogiques et répondent aux questions du public.\nLes bénévoles participent à l’accueil et à la remise en ordre des lieux.\nLes participants peuvent indiquer leurs préférences et signaler les difficultés rencontrées.\nLes animateurs échangent sur les supports utilisés, l’accueil des groupes et la répartition des tâches.\nLe bilan présente le déroulement des ateliers, les matériaux utilisés et les retours formulés.\nLes lieux d’accueil ont été observés pour vérifier qu’ils conviennent aux différents publics.\nLes équipes choisissent les activités en tenant compte des besoins signalés.\nDes comptes rendus sont préparés pour faciliter l’organisation et les échanges entre agents.\nCertains documents sont remis aux participants pour leur permettre de poursuivre les activités.\nIls sont relus avant usage et adaptés aux publics accueillis.\nLe bilan invite les agents à utiliser les retours dans la préparation des prochains ateliers et à partager les ressources qui se sont révélées utiles.\nLes modalités d’inscription et les informations pratiques figurent dans les documents remis à l’accueil.",
+    "candidate": "Le budget des acquisitions a atteint 38 000 € en 2026. Les dons ne sont pas comptabilisés. Les renseignements alimentent les équipes sans modifier leurs procédures. Quatre agents et sept bénévoles assurent les ateliers. Les bénévoles participent à l'accueil et à la remise en ordre. Les participants peuvent indiquer leurs préférences et signaler les difficultés.",
+    "allowVerbatim": false
+  },
+  {
+    "id": "belrieu_candidat_004_1",
+    "source": "Le 14 février 2028, le comité de Belrieu a examiné 36 demandes d’aide à la mobilité.\nIl a accepté 21 demandes et en a rejeté 9.\nLes autres demandes restent à instruire.\nLe comité n’a pas approuvé le relèvement du plafond de 750 € à 900 €.\nLe plafond reste fixé à 750 €.\nToutes les dépenses de transport ne sont pas remboursées.\nAucun abonnement annuel n’est remboursé.\nUne aide supplémentaire pourra être accordée uniquement si le financement régional est confirmé.\nÀ ce jour, ce financement n’a pas encore été confirmé.",
+    "candidate": "Le comité de Belrieu a examiné 36 demandes d'aide à la mobilité le 14 février 2028. Il a accepté 21 demandes et rejeté 9. Le plafond de 750 € a été maintenu à 750 €, et les dépenses de transport et les abonnements annuels ne sont pas remboursées. Une aide supplémentaire sera accordée uniquement si le financement régional est confirmé, qui n'a pas encore été approuvé.",
+    "allowVerbatim": false
+  },
+  {
+    "id": "belrieu_candidat_004_2",
+    "source": "Le 14 février 2028, le comité de Belrieu a examiné 36 demandes d’aide à la mobilité.\nIl a accepté 21 demandes et en a rejeté 9.\nLes autres demandes restent à instruire.\nLe comité n’a pas approuvé le relèvement du plafond de 750 € à 900 €.\nLe plafond reste fixé à 750 €.\nToutes les dépenses de transport ne sont pas remboursées.\nAucun abonnement annuel n’est remboursé.\nUne aide supplémentaire pourra être accordée uniquement si le financement régional est confirmé.\nÀ ce jour, ce financement n’a pas encore été confirmé.",
+    "candidate": "Le comité de Belrieu examina 36 demandes d'aide à la mobilité le 14 février 2028. Il a accepté 21 demandes et rejeté 9. Le plafond de 750 € a été maintenu à 750 €, et les dépenses de transport et les abonnements annuels ne sont pas remboursées. Une aide supplémentaire sera accordée uniquement si le financement régional est confirmé, qui n'a pas encore été confirmé à ce jour.",
+    "allowVerbatim": false
+  }
+]

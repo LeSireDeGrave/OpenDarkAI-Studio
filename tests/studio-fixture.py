@@ -2,6 +2,8 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+from pathlib import Path
+import re
 import time
 import uuid
 
@@ -37,7 +39,9 @@ class Fixture(BaseHTTPRequestHandler):
         elif self.path == "/v1/health":
             self.send(200, {"version": "fixture-local"})
         elif self.path == "/v1/models":
-            self.send(200, [{"name": "qwen3.5:9b"}, {"name": "qwen2.5:1.5b"}, {"name": "qwen3-embedding:0.6b"}])
+            profile = os.environ.get("ODAI_STUDIO_QUALIFICATION")
+            empty = profile and (Path(profile) / "empty-models").exists()
+            self.send(200, [] if empty else [{"name": "qwen3.5:9b"}, {"name": "qwen2.5:1.5b"}, {"name": "qwen3-embedding:0.6b"}])
         elif self.path.startswith("/v1/model-capabilities?model="):
             if "embedding" in self.path:
                 self.send(200, {"capabilities": ["embedding"], "canDisableThinking": True})
@@ -61,6 +65,15 @@ class Fixture(BaseHTTPRequestHandler):
         else:
             payload = self.rfile.read(int(self.headers["Content-Length"]))
         body = json.loads(payload)
+        if self.path == "/v1/extract":
+            source = body["text"]
+            match = re.search(r"\S.*?(?:\.(?=\s|$)|$)", source)
+            self.send(200, {"excerpts": [{
+                "start": len(source[:match.start()].encode("utf-16-le")) // 2,
+                "length": len(match.group().encode("utf-16-le")) // 2,
+                "text": match.group(),
+            }] if match else []})
+            return
         if self.path == "/v1/local-ai/probe":
             models = [
                 {"model": {"name": name, "digest": "fixture-" + name, "size": 1},
@@ -72,18 +85,30 @@ class Fixture(BaseHTTPRequestHandler):
                     ("qwen3-embedding:0.6b", ["embedding"]),
                 )
             ] if body.get("inventory", True) else []
-            self.send(200, {"provider": "ollama-local", "version": "fixture-local", "models": models, "residents": []})
+            self.send(200, {"provider": body["provider"], "version": "fixture-local", "models": models, "residents": []})
             return
         text = body["messages"][-1]["content"]
         if "schema" in body:
-            if text.startswith("Annulation synthèse"):
+            if "Erreur de synthèse" in text:
+                self.send(429, {"code": "queue_full"})
+                return
+            if "Annulation synthèse" in text:
                 time.sleep(6)
-            quote = "Le jardin ouvre à neuf heures."
+            if "Synthèse incohérente" in text:
+                draft = "La médiathèque de Valmont a accueilli 88 000 visiteurs."
+            elif "Relecture syntaxique" in text:
+                retry = "un verbe conjugué" in body["system"] and "persistante" not in text
+                condition = "Si une pièce manque" if retry else "Si une pièce manquante"
+                draft = (f"{condition}, le dossier ne sera examiné que si l'association la fournit "
+                         "dans un délai de 10 jours. En 2027, le dossier est remis au guichet.")
+            elif "48 000 visiteurs" in text and "420 000 €" in text and "2027" in text:
+                draft = ("La médiathèque de Valmont a reçu 48 000 visiteurs (+20 %), avec un budget de 420 000 €. "
+                         "Six salariés et huit bénévoles assurent le fonctionnement. "
+                         "Les projets prévus pour 2027 restent conditionnés à l’obtention d’une subvention.")
+            else:
+                draft = text
             frames = [
-                {"type": "structured", "value": [
-                    {"summary": "Le jardin accueille le public à neuf heures.", "quote": quote},
-                    {"summary": "Ce passage est inventé.", "quote": "Une phrase qui n’existe pas."},
-                ]},
+                {"type": "structured", "value": {"summary": draft}},
                 {"type": "done", "reason": "stop"},
             ]
             self.send(200, "".join(json.dumps(f) + "\n" for f in frames), "application/x-ndjson")
@@ -115,6 +140,20 @@ class Fixture(BaseHTTPRequestHandler):
                 pass
         elif text == "Réponse vide fictive":
             self.send(200, '{"type":"done","reason":"stop"}\n', "application/x-ndjson")
+        elif text.startswith("Préparez les points à vérifier pour la réunion fictive du projet Atlas."):
+            reply = "# Projet Atlas\n\nLa réunion est prévue le **12 décembre** à 14 h 30.\n\n- Vérifier le budget.\n- Préparer les remarques.\n\n```text\nbudget = 2500\n```"
+            frames = [{"type": "delta", "text": reply}, {"type": "done", "reason": "stop"}]
+            self.send(200, "".join(json.dumps(f) + "\n" for f in frames), "application/x-ndjson")
+        elif text.startswith("Texte long fictif"):
+            reply = ("Paragraphe de réponse fictive.\n\n" * 50) + "Dernière ligne de réponse."
+            frames = [{"type": "delta", "text": reply}, {"type": "done", "reason": "stop"}]
+            self.send(200, "".join(json.dumps(f) + "\n" for f in frames), "application/x-ndjson")
+        elif text == "Réponds uniquement : test local réussi.":
+            frames = [
+                {"type": "delta", "text": "Test local simulé."},
+                {"type": "done", "reason": "stop", "metrics": {"loadMs": 12, "tokensPerSecond": 24}},
+            ]
+            self.send(200, "".join(json.dumps(f) + "\n" for f in frames), "application/x-ndjson")
         elif text == "Annulation fictive":
             time.sleep(4)
             self.send(200, '{"type":"done","reason":"stop"}\n', "application/x-ndjson")

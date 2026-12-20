@@ -8,7 +8,7 @@ using Odai;
 namespace Studio;
 
 internal sealed record Settings(string Model = "qwen3.5:9b", string Language = "fr", int Context = 4096,
-    string Thinking = "off", double Temperature = 0)
+    string Thinking = "off", double Temperature = 0, string TranslationLanguage = "en")
 {
     private static string PathName => Path.Combine(StudioOptions.Root, "settings.json");
 

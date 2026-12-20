@@ -98,7 +98,7 @@ try {
   [void][IdentityNative]::SetForegroundWindow([IntPtr]$w.Current.NativeWindowHandle)
   $combo.SetFocus()
   [Windows.Forms.SendKeys]::SendWait('{F4}{HOME}{DOWN}{ENTER}')
-  Click $w 'Appliquer'
+  Click $w 'Enregistrer'
   [void](Wait-For {(Test-Path "$profilePath\studio-options.json") -and
    (Get-Content "$profilePath\studio-options.json"|ConvertFrom-Json).Language -eq 'en'} 'langue anglaise enregistrée')
   Close-Studio $p
@@ -135,10 +135,11 @@ try {
  Click $main 'À propos'
  $about=Read-Window $studio 'À propos'
  if([IdentityNative]::GetDpiForWindow([IntPtr]$about.Current.NativeWindowHandle) -ne 144){throw 'Le dialogue ne rapporte pas 144 DPI.'}
- $credits="Offert par Le Sire De Grave`nCréé avec l’aide de l’IA · ChatGPT"
- $text=Wait-For {Match $about $credits $types::Text} 'crédits exacts'
- if($text.Current.IsOffscreen){throw 'Crédits hors écran.'}
- foreach($label in @('Version','Crédits','Licences','Diagnostic')){
+ foreach($credit in @("Offert par Le Sire De Grave","Avec l’aide de l’IA · ChatGPT")){
+  $text=Wait-For {Match $about $credit $types::Text} $credit
+  if($text.Current.IsOffscreen){throw 'Crédits hors écran.'}
+ }
+ foreach($label in @('Version','Licences','Diagnostic','Dépôt officiel')){
   $tile=Wait-For {Match $about $label $types::Button} $label
   if($tile.Current.IsOffscreen -or !$tile.Current.IsKeyboardFocusable){throw "Action inaccessible : $label"}
   $tile.SetFocus()
@@ -172,9 +173,10 @@ try {
   [void](Wait-For {Match $w $work[3] $types::Text} $work[3])
   Click $w $work[2]
   $d=Read-Window $p $work[2]
-  $creditNode=$d.FindAll($tree,[Windows.Automation.Condition]::TrueCondition) |
-      Where-Object {$_.Current.Name -like '*Le Sire De Grave*ChatGPT*'} | Select-Object -First 1
-  if(!$creditNode){throw "Crédits absents : $($work[0])"}
+  $credits=$d.FindAll($tree,[Windows.Automation.Condition]::TrueCondition) |
+      Where-Object {$_.Current.ControlType -eq $types::Text}
+  if(!($credits | Where-Object {$_.Current.Name -like '*Le Sire De Grave*'}) -or
+     !($credits | Where-Object {$_.Current.Name -like '*ChatGPT*'})){throw "Crédits absents : $($work[0])"}
   [void][IdentityNative]::SetForegroundWindow([IntPtr]$d.Current.NativeWindowHandle)
   [Windows.Forms.SendKeys]::SendWait('{ESC}')
   Start-Sleep -Milliseconds 250

@@ -81,7 +81,11 @@ function Open-Page($Process, [int]$Column) {
     $main = Window $Process 'OpenDarkAI Studio'
     Invoke-Button $main (Translate 'Settings' $Column)
     Invoke-Button $main (Translate 'Open local AI settings' $Column)
-    return Window $Process (Translate 'Local AI' $Column)
+    foreach ($section in @('Installation and connection', 'Response test')) {
+        $expand = Wait-For { Match $main (Translate $section $Column) $null } $section
+        $expand.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    }
+    return $main
 }
 function Launch([string]$Locale) {
     @{ Language = $Locale; Draft = $false } | ConvertTo-Json -Compress |
@@ -127,7 +131,7 @@ function Local-Secret($Window) {
     'Session token absent from preference and diagnostic files.'
 }
 function Close-Studio($Process, $Dialog, [int]$Column) {
-    Invoke-Button $Dialog (Translate 'Close' $Column)
+    if ($Dialog.Current.Name -ne 'OpenDarkAI Studio') { Invoke-Button $Dialog (Translate 'Close' $Column) }
     if (!(Request-Stop $Process)) { throw 'Studio did not close normally.' }
 }
 function Request-Stop($Process) {
@@ -302,7 +306,6 @@ public static class ChassisCheck {
                 $run = Match $card $runName $types::Button
                 if ($run.Current.IsEnabled) { throw 'Conversation test available for an embeddings model.' }
                 Invoke-Button $card (Translate 'Close' 0)
-                Invoke-Button $page (Translate 'Close' 0)
                 'Embeddings entry point disables conversation tests and marks the earlier result as historical.'
                 Invoke-Button $main (Translate 'Assistant' 0)
                 $inputBox = Wait-For { Match $main (Translate 'Your text' 0) $types::Edit } 'Conversation editor'

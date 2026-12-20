@@ -1,0 +1,65 @@
+using System.Reflection;
+using System.Runtime.Loader;
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using Studio;
+
+Console.OutputEncoding = Encoding.UTF8;
+const BindingFlags internalStatic = BindingFlags.Static | BindingFlags.NonPublic;
+var release = AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(args[0]));
+var review = release.GetType("Studio.SummaryFidelity", true)!.GetMethod("Review", internalStatic)!;
+var passage = release.GetType("Studio.SummaryPassage", true)!;
+var passageConstructor = passage.GetConstructor([typeof(int), typeof(string)])!;
+var options = new JsonSerializerOptions(JsonSerializerDefaults.Web) { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+using var output = new StreamWriter(args[2], false, new UTF8Encoding(false));
+if (args.Length > 3 && args[3] == "--isoles")
+{
+    var scenarios = JsonSerializer.Deserialize<Scenario[]>(File.ReadAllText(args[1]), options)!;
+    foreach (var scenario in scenarios)
+    {
+        var source = Summary.Passages(scenario.Source, CancellationToken.None);
+        var actualSource = Array.CreateInstance(passage, source.Length);
+        for (var index = 0; index < source.Length; index++)
+            actualSource.SetValue(passageConstructor.Invoke([source[index].Start, source[index].Text]), index);
+        var actualVerdict = (review.Invoke(null, [scenario.Candidate, actualSource, CancellationToken.None, null, scenario.AllowVerbatim, "fr"]))!.ToString()!;
+        var tracedVerdict = SummaryFidelity.Review(scenario.Candidate, source, CancellationToken.None, out _, scenario.AllowVerbatim).ToString();
+        if (tracedVerdict != actualVerdict) throw new InvalidDataException($"Verdict différent pour {scenario.Id}.");
+        output.WriteLine(JsonSerializer.Serialize(new { scenario.Id, scenario.Source, scenario.Candidate, scenario.AllowVerbatim,
+            Verdict = actualVerdict, SummaryFidelity.Diagnostic }, options));
+        Console.WriteLine($"{scenario.Id} {actualVerdict}");
+    }
+    return;
+}
+var counts = new Dictionary<string, int>();
+foreach (var entry in File.ReadLines(args[1]).Select(line => JsonSerializer.Deserialize<Run>(line, options)!))
+foreach (var part in entry.Portions)
+{
+    var actualSource = Array.CreateInstance(passage, part.Source.Length);
+    for (var index = 0; index < part.Source.Length; index++)
+        actualSource.SetValue(passageConstructor.Invoke([part.Source[index].Start, part.Source[index].Text]), index);
+    foreach (var attempt in part.Attempts)
+    {
+        if (attempt.Candidate is not { } candidate) throw new InvalidDataException("Candidat manquant.");
+        var actualVerdict = (review.Invoke(null, [candidate, actualSource, CancellationToken.None, null, false, "fr"]))!.ToString()!;
+        var tracedVerdict = SummaryFidelity.Review(candidate, part.Source, CancellationToken.None, out _).ToString();
+        if (attempt.Verdict != actualVerdict || tracedVerdict != actualVerdict)
+            throw new InvalidDataException($"Verdict différent pour {entry.Id}/{part.Number}/{attempt.Number}.");
+        counts[actualVerdict] = counts.GetValueOrDefault(actualVerdict) + 1;
+        if (actualVerdict == nameof(SummaryMismatch.None)) continue;
+        if (SummaryFidelity.Diagnostic is null) throw new InvalidDataException("Règle manquante.");
+        output.WriteLine(JsonSerializer.Serialize(new
+        {
+            entry.Id, entry.Title, Portion = part.Number, Attempt = attempt.Number, Verdict = actualVerdict,
+            Candidate = candidate, part.Source, part.Sent, SummaryFidelity.Diagnostic
+        }, options));
+    }
+}
+if (counts.Values.Sum() != 25 || counts.GetValueOrDefault("None") != 2)
+    throw new InvalidDataException("La trace doit contenir 25 candidats, dont 23 rejets.");
+Console.WriteLine(string.Join(", ", counts.Select(pair => $"{pair.Key}={pair.Value}")));
+
+internal sealed record Run(string Id, string Title, Portion[] Portions);
+internal sealed record Portion(int Number, SummaryPassage[] Source, SummaryPassage[] Sent, Attempt[] Attempts);
+internal sealed record Attempt(int Number, string Verdict, string? Candidate);
+internal sealed record Scenario(string Id, string Source, string Candidate, bool AllowVerbatim);

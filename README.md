@@ -1,35 +1,76 @@
 # OpenDarkAI Studio
 
-OpenDarkAI Studio est une application de bureau pour converser avec des modèles, travailler sur des textes et rechercher des passages dans des documents. OpenDarkAI Core fournit l’API utilisée par Studio et les clients C# et Rust. Studio propose le thème Bleu nuit, cinq langues, des commandes accessibles au clavier et une taille de lecture de 16 à 22 DIP.
+**Votre IA locale. Vos idées. Votre contrôle.**
 
-## Ce modèle sur mon PC
+OpenDarkAI Studio est une application Windows qui réunit la conversation avec des modèles locaux, l'assistance au développement et le travail documentaire. Elle s’appuie sur OpenDarkAI Core et Ollama, avec une interface Bleu nuit, cinq langues et des réglages de confort.
 
-La fiche est disponible près du sélecteur de modèle dans **Assistant** et depuis **Paramètres → IA locale**. Elle présente le matériel et l’alimentation détectés, le rôle et les réglages du modèle, ainsi que les informations indisponibles. L’essai facultatif envoie une phrase fictive via Core et mesure le délai jusqu’au premier texte et la durée totale. Les conseils distinguent la rapidité, les usages du modèle et la fiabilité des réponses.
+## Découvrez Studio v1.0.0
 
-La recette réelle a été exécutée sur le HP branché, avec Ollama et `qwen2.5:1.5b`. Le premier texte est arrivé après 1,69 s au premier passage, puis 208 ms au passage répété. L’annulation, l’expiration, l’erreur mémoire et les champs LM Studio ont été exercés avec des témoins. Le fonctionnement sur batterie et LM Studio réel n’ont pas été testés.
+- **Assistant** — conversations, correction, reformulation, traduction et synthèse avec accès aux sources.
+- **Programmation Premium** — chat dédié, code Markdown coloré, copie et enregistrement des blocs, profils de génération et espace projet avancé.
+- **Documents** — indexation, recherche de passages, extraits exacts, synthèses et réponses ancrées dans les sources.
+- **IA locale** — détection et configuration des modèles de conversation, correction et recherche documentaire.
+- **Performances** — diagnostic matériel, mesures réelles de génération et informations sur la résidence du modèle en mémoire GPU.
 
-[Capture de la fiche](Studio-Ce-modele-sur-mon-PC.png) · [Détail de la qualification](docs/ce-modele-sur-mon-pc.md)
+### Assistant
 
-## Compiler et démarrer
+Retrouvez vos échanges au-dessus de la saisie et accédez directement aux cinq commandes de travail sur le texte.
 
-La procédure Windows x64 décrit les prérequis, la restauration NuGet, la compilation de Studio et Core dans `Release/`, puis le démarrage. [Guide de compilation et de démarrage](DEMARRAGE-STUDIO.md)
+![Assistant](docs/images/assistant.png)
 
-Le modèle de conversation et le modèle d’embeddings se règlent séparément dans **Paramètres → IA locale**. Ollama reste le choix initial. LM Studio requiert son serveur local et des modèles déjà installés. Si le lieu d’exécution reste inconnu, la fiche le signale. [Contrat HTTP et NDJSON](API.md)
+### Programmation
 
-## Tests
+Un espace de développement Bleu nuit avec le grimoire magique, le modèle et le profil de génération de votre choix.
 
-Depuis la racine, après avoir compilé la livraison Windows, les commandes suivantes exécutent les tests Core, les témoins fournisseurs et l’annulation de la fiche avec un témoin. Les scripts emploient des textes fictifs et des profils temporaires.
+![Programmation](docs/images/programmation.png)
 
-```powershell
-dotnet .\Release\OpenDarkAI.Core.dll self-test
-python -B .\tests\local-ai.py
-python -B .\tests\local-ai.py --studio-cancel
-```
+### Programmation — Code
 
-Pour rejouer la recette réelle de la fiche avec Ollama en service et les modèles `qwen2.5:1.5b` et `qwen3-embedding:0.6b` déjà installés, exécuter `powershell.exe -NoProfile -File .\tests\studio-local-ai.ps1 -PcAdvice -SharedCore` dans une session Windows interactive.
+Les blocs identifient le langage et le nom du fichier, avec des actions Copier et Enregistrer indépendantes. Les explications restent dans le fil de conversation.
 
-## Licence et crédits
+![Programmation — Code](docs/images/programmation-code.png)
 
-Offert par **Le Sire De Grave**. Créé avec l’aide de l’IA · ChatGPT.
+### Documents
 
-La licence du projet Studio est non déclarée. Avalonia 12.1.1 est sous licence MIT. [Licence d’Avalonia](https://github.com/AvaloniaUI/Avalonia/blob/12.1.1/licence.md)
+Collez un texte ou ouvrez un document UTF-8, indexez-le et retrouvez des passages dans la source.
+
+![Documents](docs/images/documents.png)
+
+### IA locale
+
+Vérifiez Ollama et choisissez les modèles locaux adaptés à vos usages.
+
+![IA locale](docs/images/ia-locale.png)
+
+### Performances GPU
+
+La fiche du modèle affiche les caractéristiques détectées et les mesures d'une demande réelle sur le poste. Les résultats varient selon le matériel et le modèle.
+
+![Performances GPU](docs/images/performances-gpu.png)
+
+## Installation Windows
+
+**[Télécharger OpenDarkAI Studio v1.0.0 — Windows x64](https://github.com/LeSireDeGrave/OpenDarkAI-Studio/releases/download/v1.0.0/OpenDarkAI-Studio-v1.0.0-Windows-x64.zip)**
+
+1. Téléchargez l'archive et extrayez-la dans un dossier de votre choix.
+2. Installez ou démarrez [Ollama](https://ollama.com/) sur votre ordinateur.
+3. Double-cliquez sur `OpenDarkAI.Studio.exe` dans le dossier extrait.
+4. Dans **Paramètres → IA locale**, choisissez un modèle de conversation et, pour la recherche documentaire, un modèle d'embeddings déjà installé.
+
+L'archive Windows x64 inclut le runtime .NET et les bibliothèques nécessaires. Les modèles IA et Ollama sont installés séparément. La mémoire nécessaire dépend du modèle et du contexte choisi. Le modèle `qwen3.5:9b` est utilisé dans les exemples de la galerie.
+
+[Versions disponibles et empreintes SHA-256](https://github.com/LeSireDeGrave/OpenDarkAI-Studio/releases) · [Guide de compilation](DEMARRAGE-STUDIO.md)
+
+## Documentation et limites
+
+Les sorties des modèles peuvent contenir des erreurs. Relisez les propositions, les traductions et le code avant utilisation. Les synthèses proposent des passages exacts et des contrôles de fidélité, mais la qualification du moteur de synthèse demeure incomplète. Les performances GPU dépendent de la configuration réelle du poste. La V1 ne constitue pas une qualification exhaustive des modèles IA.
+
+- [Guide technique et API](API.md)
+- [Conseil d’usage du modèle sur votre PC](docs/ce-modele-sur-mon-pc.md)
+- [Qualifications détaillées](docs/qualification/README.md)
+
+## Crédits et licence
+
+Offert par **Le Sire De Grave**. Créé avec l'aide de l'IA · **ChatGPT**.
+
+La licence du projet OpenDarkAI Studio est actuellement non déclarée. Les dépendances conservent leurs licences respectives, dont [Avalonia 12.1.1 sous licence MIT](https://github.com/AvaloniaUI/Avalonia/blob/12.1.1/licence.md).

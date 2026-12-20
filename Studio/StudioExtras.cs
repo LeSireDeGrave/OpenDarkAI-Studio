@@ -1,4 +1,5 @@
 ﻿using System.Runtime.InteropServices;
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -14,6 +15,7 @@ namespace Studio;
 internal sealed partial class StudioWindow
 {
     private readonly DispatcherTimer draftTimer = new() { Interval = TimeSpan.FromMilliseconds(450) };
+    private Window? aboutWindow;
 
     private Control StudioSettings()
     {
@@ -22,33 +24,38 @@ internal sealed partial class StudioWindow
         diagnostic.Click += async (_, _) => await ShowDiagnostic(this);
         clear.Click += (_, _) => compose.Text = "";
         var options = StudioOptions.Load();
-        var locale = Select("Langue de l’interface", Ui.Languages.Select(Ui.Name).ToArray());
-        locale.SelectedIndex = Math.Max(0, Array.IndexOf(Ui.Languages, options.Language));
         var draft = new CheckBox { Content = Ui.T("Conserver un brouillon local pour récupération"), IsChecked = options.Draft };
         var save = Action("Appliquer");
+        ActionCaption(save, "Appliquer");
+        ActionCaption(clear, "Effacer le brouillon");
+        ActionCaption(diagnostic, "Diagnostic");
         save.Click += (_, _) =>
         {
             try
             {
-                options = new StudioOptions(Ui.Languages[Math.Max(0, locale.SelectedIndex)], draft.IsChecked == true);
+                options = StudioOptions.Load() with { Draft = draft.IsChecked == true };
                 options.Save();
                 if (options.Draft) SaveDraft();
                 else { draftTimer.Stop(); LocalSession.Current?.DisableDrafts(); }
-                operationStatus.Text = Ui.T("Préférences enregistrées. La langue d’interface sera appliquée au prochain lancement.");
+                operationStatus.Text = Ui.T("Préférences techniques enregistrées.");
             }
             catch (Exception e) when (LocalSession.StorageError(e)) { operationStatus.Text = Ui.T("Impossible d’enregistrer les préférences."); }
         };
-        return Panel(Vertical(8, Label("Récupération et diagnostics", 19, true), Label("Langue de l’interface"), locale, draft,
+        return Panel(Vertical(8, Label("Récupération et diagnostics", 19, true), draft,
             Label("Cette option conserve la saisie en clair sur cet ordinateur, séparément des diagnostics.", 13),
             Wrap(save, clear, diagnostic)));
     }
 
     private Window Dialog(string name, Control content, double width = 560, double height = 590, bool scroll = true)
     {
-        var padded = new Border { Padding = new Thickness(22), Child = content };
+        var padded = new Border { Padding = new Thickness(20), Child = content };
+        var screen = Screens.ScreenFromWindow(this);
         var dialog = new Window
         {
-            Title = Ui.T(name), Icon = BrandIcon.Value, Width = width, Height = height, MinHeight = 340,
+            Title = Ui.T(name), Icon = BrandIcon.Value,
+            Width = screen is null ? width : Math.Min(width, screen.WorkingArea.Width / screen.Scaling - 24),
+            Height = screen is null ? height : Math.Min(height, screen.WorkingArea.Height / screen.Scaling - 32),
+            MinWidth = 320, MinHeight = 260,
             ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Background = Canvas, Foreground = Ink, FontFamily = FontFamily,
             Content = scroll ? new ScrollViewer { Content = padded } : padded
@@ -62,59 +69,75 @@ internal sealed partial class StudioWindow
         return dialog;
     }
 
-    private async Task ShowAbout()
+    private async Task ShowAbout(Control trigger)
     {
-        var logo = new Image { Source = BrandBitmap.Value, Width = 96, Height = 96, Stretch = Stretch.Uniform };
-        var credits = Ui.F("Offert par {0}", "Le Sire De Grave") + "\n" + Ui.T("Créé avec l’aide de l’IA · ChatGPT");
+        if (aboutWindow is { } current)
+        {
+            current.Activate();
+            return;
+        }
+        var logo = new Image { Source = BrandBitmap.Value, Width = 128, Height = 128,
+            Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center };
         var product = ProductBuild.Current;
         var unknown = Ui.T("Non disponible");
         var version = Ui.F("Version du produit : {0}", product.Version ?? unknown) + "\n" +
             Ui.F("Commit : {0}", product.Commit ?? unknown) + "\n" +
             Ui.F("Compilation (UTC) : {0}", product.BuiltAtUtc?.ToString("g", Ui.Culture) ?? unknown) + "\n" +
             Ui.F("Runtime : {0}", RuntimeInformation.FrameworkDescription);
-        var buttons = new Grid { ColumnDefinitions = new("*,*"), RowDefinitions = new("Auto,Auto") };
-        var locale = Select("Langue de l’interface", Ui.Languages.Select(Ui.Name).ToArray());
-        locale.SelectedIndex = Math.Max(0, Array.IndexOf(Ui.Languages, StudioOptions.Load().Language));
-        var languageStatus = Label("");
-        locale.SelectionChanged += (_, _) =>
+        var showVersion = Action("Version");
+        var licenses = Action("Licences");
+        var diagnostics = Action("Diagnostic");
+        var repository = Action("Dépôt officiel");
+        var close = Action("Fermer");
+        var links = Wrap(showVersion, licenses, diagnostics, repository);
+        links.HorizontalAlignment = HorizontalAlignment.Center;
+        var status = Centered("", 14, color: Muted);
+        var body = Vertical(14, logo,
+            Vertical(3, Centered("OpenDarkAI Studio", 28, true),
+                Centered(Ui.F("Version {0}", product.Version ?? unknown), 14, color: Muted)),
+            Centered("Votre atelier d’IA locale", appearance.ReadingSize),
+            Vertical(4, Centered(Ui.F("Offert par {0}", "Le Sire De Grave"), appearance.ReadingSize, true),
+                Centered("Avec l’aide de l’IA · ChatGPT", appearance.ReadingSize, color: Muted)),
+            new Border { Height = 1, Background = Line, Margin = new Thickness(0, 2) }, links, status);
+        var layout = new Grid { RowDefinitions = new("*,Auto"), RowSpacing = 8 };
+        layout.Children.Add(new ScrollViewer { Content = body });
+        Put(layout, close, 1);
+        close.HorizontalAlignment = HorizontalAlignment.Center;
+        foreach (var (button, caption) in new[] { (showVersion, "Version"), (licenses, "Licences"),
+                     (diagnostics, "Diagnostic"), (repository, "Dépôt officiel"), (close, "Fermer") })
         {
-            if (locale.SelectedIndex < 0) return;
+            ActionCaption(button, caption);
+            if (button != close) button.Classes.Add("navigation");
+        }
+        var dialog = Dialog("À propos", layout, 510, 515, scroll: false);
+        aboutWindow = dialog;
+        dialog.Opened += (_, _) => close.Focus();
+        showVersion.Click += async (_, _) => await ShowDetail(dialog, "Version", version, "Copier les informations de version");
+        licenses.Click += async (_, _) => await ShowDetail(dialog, "Licences",
+            Ui.T("Licence du projet Studio : non déclarée.") + "\nAvalonia 12.1.1 · MIT");
+        diagnostics.Click += async (_, _) => await ShowDiagnostic(dialog);
+        repository.Click += (_, _) =>
+        {
             try
             {
-                var options = StudioOptions.Load() with { Language = Ui.Languages[locale.SelectedIndex] };
-                options.Save();
-                languageStatus.Text = Ui.T("Préférences enregistrées. La langue d’interface sera appliquée au prochain lancement.");
+                using var process = Process.Start(new ProcessStartInfo("https://github.com/LeSireDeGrave/OpenDarkAI-Studio")
+                    { UseShellExecute = true });
             }
-            catch (Exception e) when (LocalSession.StorageError(e))
-            { languageStatus.Text = Ui.T("Impossible d’enregistrer les préférences."); }
+            catch (System.ComponentModel.Win32Exception) { status.Text = Ui.T("Impossible d’ouvrir le site officiel."); }
         };
-        var footer = new Grid { ColumnDefinitions = new("*,Auto") };
-        footer.Children.Add(Label("Bleu nuit", 14, false, Muted));
-        Put(footer, locale, 0, 1);
-        var body = Vertical(14, Label("À propos", 25, true),
-            Horizontal(logo, Vertical(3, Label("OpenDarkAI Studio", 24, true), Label("Votre assistant local"))),
-            Label(credits, appearance.ReadingSize), buttons,
-            new Border { Height = 1, Background = Line }, footer, languageStatus);
-        var dialog = Dialog("À propos", body);
-        Add("Version", 0, 0,
-            () => ShowDetail(dialog, "Version", version, "Copier les informations de version"));
-        Add("Crédits", 0, 1,
-            () => ShowDetail(dialog, "Crédits", credits + "\n" + Ui.T("Conçu et développé avec l’aide de l’intelligence artificielle — ChatGPT")));
-        Add("Licences", 1, 0,
-            () => ShowDetail(dialog, "Licences", Ui.T("Licence du projet Studio : non déclarée.") + "\nAvalonia 12.1.1 · MIT"));
-        Add("Diagnostic", 1, 1,
-            () => ShowDiagnostic(dialog));
-        await dialog.ShowDialog(this);
-
-        void Add(string caption, int row, int column, Func<Task> click)
+        close.Click += (_, _) => dialog.Close();
+        try { await dialog.ShowDialog(this); }
+        finally
         {
-            var button = Action(caption);
-            button.HorizontalAlignment = HorizontalAlignment.Stretch;
-            button.HorizontalContentAlignment = HorizontalAlignment.Center;
-            button.Margin = new Thickness(4);
-            button.MinHeight = 64;
-            button.Click += async (_, _) => await click();
-            Put(buttons, button, row, column);
+            aboutWindow = null;
+            if (!shuttingDown) trigger.Focus();
+        }
+
+        static TextBlock Centered(string text, double size, bool strong = false, IBrush? color = null)
+        {
+            var label = Label(text, size, strong, color);
+            label.TextAlignment = TextAlignment.Center;
+            return label;
         }
     }
 
@@ -123,12 +146,18 @@ internal sealed partial class StudioWindow
         var preview = Multi(title, "", true);
         preview.Text = content;
         preview.FontSize = appearance.ReadingSize;
-        preview.Height = 270;
         var close = Action("Fermer");
         var copy = Action(copyLabel ?? "Copier", true);
         var save = Action("Enregistrer");
         var state = Label("");
-        var dialog = Dialog(title, Vertical(10, Label(title, 23, true), preview, Wrap(copy, save, close), state), 650, 540);
+        ActionCaption(close, "Fermer");
+        ActionCaption(copy, copyLabel ?? "Copier");
+        ActionCaption(save, "Enregistrer");
+        var layout = new Grid { RowDefinitions = new("Auto,*,Auto"), RowSpacing = 10 };
+        layout.Children.Add(Label(title, 23, true));
+        Put(layout, preview, 1);
+        Put(layout, Vertical(4, Wrap(copy, save, close), state), 2);
+        var dialog = Dialog(title, layout, 650, 540, scroll: false);
         copy.IsVisible = copyLabel is not null || export;
         save.IsVisible = export;
         close.Click += (_, _) => dialog.Close();

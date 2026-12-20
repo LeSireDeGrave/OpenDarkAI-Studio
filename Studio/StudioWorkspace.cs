@@ -41,10 +41,18 @@ internal sealed partial class StudioWindow
     private readonly Expander previous = new() { Header = Ui.T("Fil de conversation"), IsVisible = false, IsExpanded = true };
     private readonly List<TextBlock> toolCaptions = [];
     private string selectedTool = "chat";
+    private SummaryPresentation? assistantSummary;
 
     private Control Assistant()
     {
-        summarize.Click += async (_, _) => await ShowSummary(Ui.T("Texte saisi"), compose.Text ?? "");
+        var summary = new SummaryPresentation(this, (text, title) =>
+        {
+            answer.Text = text;
+            responseTitle.Text = title;
+            copy.IsEnabled = text.Length > 0;
+        });
+        assistantSummary = summary;
+        summarize.Click += async (_, _) => await SummarizeAssistant();
         foreach (var (button, caption) in new[] { (send, "Envoyer"), (correct, "Corriger"), (rewrite, "Reformuler"),
                      (translate, "Traduire"), (summarize, "Synthèse") })
             toolCaptions.Add(ActionCaption(button, caption));
@@ -62,15 +70,15 @@ internal sealed partial class StudioWindow
         Put(editor, Vertical(5, Wrap(send, correct, rewrite, translate, summarize, translationTarget), chatHint), 2);
 
         ActionCaption(copy, "Copier");
-        result.Children.Add(Wrap(responseTitle, copy, ChatInput.Edges(() =>
-            selectedTool != "chat" ? ChatInput.Scroller(answer) : markdown)));
+        result.Children.Add(Vertical(4, Wrap(responseTitle, copy, ChatInput.Edges(() =>
+            selectedTool != "chat" ? ChatInput.Scroller(answer) : markdown)), summary.Header));
         responseContent.Children.Add(previous);
         Put(responseContent, answer, 1);
         Put(responseContent, markdown, 1);
         answer.TextChanged += (_, _) => RenderMarkdown();
         Put(result, responseContent, 1);
         snapshot.Content = Vertical(4, Label("Texte original", 14, true), original);
-        Put(result, Vertical(5, snapshot, thoughts), 2);
+        Put(result, Vertical(5, snapshot, thoughts, summary.Sources), 2);
 
         original.TextChanged += (_, _) => UpdateSnapshot();
         var pcAdvice = PcAdviceButton(this, () => PcSettings(ChatTarget(), models.SelectedItem as string, false), models, followAppearance: true);
@@ -91,6 +99,22 @@ internal sealed partial class StudioWindow
         UpdateWorkspace();
         return grid;
     }
+
+    private Task SummarizeAssistant() => Summarize(Ui.T("Texte saisi"), compose.Text ?? "", summary =>
+    {
+        SelectTool("summary");
+        RenderConversation(history.Count, null);
+        original.Text = summary.Source;
+        thoughts.Text = "";
+        thoughts.IsVisible = false;
+        assistantSummary!.Show(summary);
+    });
+
+    private static Expander HistoryPanel(string title) => Named(new Expander
+    {
+        Header = Label(title), HorizontalAlignment = HorizontalAlignment.Stretch,
+        HorizontalContentAlignment = HorizontalAlignment.Stretch, Background = Soft
+    }, title);
 
     private void UpdateWorkspace()
     {
@@ -137,12 +161,6 @@ internal sealed partial class StudioWindow
         RenderMarkdown();
     }
 
-    private void RenderMarkdown()
-    {
-        if (selectedTool != "chat") return;
-        markdown.Update(string.Join("\n\n", new[] { transcript.Text, string.IsNullOrEmpty(answer.Text) ? "" :
-            "### " + Ui.T("Réponse") + "\n" + answer.Text }.Where(s => !string.IsNullOrWhiteSpace(s))), appearance.ReadingSize);
-    }
 
     private static ComboBox LanguageSelect(string name) =>
         Select(name, new[] { "Français", "Anglais", "Allemand", "Espagnol", "Italien" }.Select(Ui.T).ToArray());
@@ -150,7 +168,7 @@ internal sealed partial class StudioWindow
 
     private void CancelActive()
     {
-        if (active is not { IsCancellationRequested: false } request) return;
+        if ((active ?? localAiWork) is not { IsCancellationRequested: false } request) return;
         processingStatus.Text = Ui.T("Annulation en cours");
         stop.IsEnabled = false;
         premiumStop.IsEnabled = false;

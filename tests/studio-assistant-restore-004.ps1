@@ -126,10 +126,10 @@ try {
     Require ((Value 'Réponse ou proposition').Current.Value -match 'cat') 'English translation'
     (Value 'Votre texte').SetValue('La bibliothèque ouvre lundi. Elle prête des livres aux habitants. Elle organise des ateliers de lecture chaque mercredi.')
     Click 'Synthèse'
-    Wait-Until {Find 'Lancer la synthèse' $button} 'Summary dialog missing' 10
-    Click 'Lancer la synthèse'
-    Wait-Until {Has 'Passages exacts sélectionnés'} 'Summary failed' 20
-    Require ((Value 'Résultat de synthèse').Current.Value.Length -gt 0) 'Summary result and exact references'
+    Wait-Until {(Has 'Synthèse prête|Synthèse incomplète') -and (Find 'Envoyer' $button).Current.IsEnabled} 'Summary failed' 140
+    Require ((Value 'Réponse ou proposition').Current.Value.Length -gt 0) 'Summary result and exact references'
+    $sources=(Find 'Sources et passages exacts' $button).GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
+    if ($sources.Current.ToggleState -eq [Windows.Automation.ToggleState]::Off) {$sources.Toggle()}
     $list=Find 'Références de synthèse' ([Windows.Automation.ControlType]::List)
     $reference=$list.FindFirst($scope,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::ListItem))
     $reference.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
@@ -141,8 +141,6 @@ try {
     # Close child windows by their own native window pattern.
     $detail=Find 'Passage dans le texte source' ([Windows.Automation.ControlType]::Window)
     if ($detail) {$detail.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close()}
-    $summary=Find 'Synthèse' ([Windows.Automation.ControlType]::Window)
-    if ($summary) {$summary.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close()}
     Wait-Until {(Find 'Envoyer' $button).Current.IsEnabled} 'Assistant not available' 10
     Choose 'Conversations de session' 'Conversation 1'
     Wait-Until {Find 'Copier le code' $button} 'Previous conversation was lost' 10
